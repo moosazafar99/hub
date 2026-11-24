@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /aiscan/
 
 Sitemap: https://moosazafar.com/sitemap.xml
-Disallow: /aiscan/
