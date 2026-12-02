@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;1,300;1,400&family=Syne:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v=1.5.0">
-<link rel="stylesheet" href="/engineering/esp-calculator/demo.css?v=1">
+<link rel="stylesheet" href="/engineering/esp-calculator/demo.css?v=2">
 
 <script>
   (function () {
@@ -125,101 +125,100 @@
       <div class="esp-head">
         <p class="esp-eyebrow">Try it</p>
         <h2 id="esp-demo-h">An example duct run you can change</h2>
-        <p>A supply run from a fan to a room, calculated the way the desktop tool does it. Change the airflow, the duct size, the elbows or the damper, and the external static pressure the fan has to overcome updates as you go.</p>
+        <p>A supply run from a fan to a room, in a web version of the calculator. Pick a component in the list, change its size, flow or settings in the editor, or choose a different elbow from the fitting tree. The totals update as you go.</p>
       </div>
 
-      <div class="esp-grid">
-        <figure class="esp-fig" aria-hidden="true">
-          <svg viewBox="0 0 720 270" role="presentation">
-            <!-- fan -->
-            <rect class="fan" x="16" y="30" width="78" height="70" rx="4"/>
-            <circle class="fan" cx="55" cy="65" r="22"/>
-            <path class="fan" d="M55 65 L55 45 M55 65 L72 76 M55 65 L38 76"/>
-            <text x="55" y="120" text-anchor="middle">FAN</text>
-            <!-- duct 1 -->
-            <path class="wall" d="M94 50 H300 M94 80 H300"/>
-            <path class="flow" d="M120 65 H170"/><path class="flowhead" d="M170 61 L178 65 L170 69Z"/>
-            <text x="200" y="36" text-anchor="middle">STRAIGHT DUCT, 3 RUNS</text>
-            <text class="dp" x="200" y="102" text-anchor="middle" data-dp="duct"></text>
-            <!-- elbow 1 -->
-            <g class="elb-smooth"><path class="wall" d="M300 50 A50 50 0 0 1 350 100 M300 80 A20 20 0 0 1 320 100"/></g>
-            <g class="elb-miter"><path class="wall" d="M300 50 H350 V100 M300 80 H320 V100"/><path class="thin" d="M320 80 L350 50"/></g>
-            <!-- duct 2 -->
-            <path class="wall" d="M320 100 V170 M350 100 V170"/>
-            <text x="368" y="124">ELBOWS ×2</text>
-            <text class="dp" x="368" y="148" data-dp="elbow"></text>
-            <!-- elbow 2 -->
-            <g class="elb-smooth"><path class="wall" d="M320 170 A60 60 0 0 0 380 230 M350 170 A30 30 0 0 0 380 200"/></g>
-            <g class="elb-miter"><path class="wall" d="M320 170 V230 H380 M350 170 V200 H380"/><path class="thin" d="M320 230 L350 200"/></g>
-            <!-- duct 3 with the damper -->
-            <path class="wall" d="M380 200 H660 M380 230 H660"/>
-            <path class="thin" d="M500 196 V234"/>
-            <line class="blade" id="esp-b1" x1="491" y1="208" x2="509" y2="208"/>
-            <line class="blade" id="esp-b2" x1="491" y1="222" x2="509" y2="222"/>
-            <text x="500" y="186" text-anchor="middle">DAMPER</text>
-            <text class="dp" x="500" y="256" text-anchor="middle" data-dp="damper"></text>
-            <!-- exit -->
-            <path class="flow" d="M668 208 H698 M668 222 H698"/>
-            <path class="flowhead" d="M698 204 L706 208 L698 212Z M698 218 L706 222 L698 226Z"/>
-            <text x="690" y="186" text-anchor="middle">ROOM</text>
-            <text class="dp" x="690" y="256" text-anchor="middle" data-dp="exit"></text>
-          </svg>
-        </figure>
+      <div class="esp-win">
+        <div class="esp-wm" aria-hidden="true"></div>
+        <div class="w-title"><span class="w-ico" aria-hidden="true"></span><span class="w-name">HVAC Static Pressure Calculator <span class="w-demo">· web demo</span></span><span class="w-ctl" aria-hidden="true"><i>&#8211;</i><i>&#9633;</i><i>&#10005;</i></span></div>
+        <div class="w-menu">
+          <span class="w-units" role="group" aria-label="Units">Units:
+            <button type="button" data-units="si" aria-pressed="true">SI</button>
+            <button type="button" data-units="imperial" aria-pressed="false">Imperial</button>
+          </span>
+          <span class="w-file" title="Saving, opening and the Excel export are in the full tool">File</span>
+        </div>
+        <div class="w-tool">
+          <span>Air density ρ (kg/m³): <input class="ro" value="1.204" readonly aria-label="Air density, kg per cubic metre" title="Standard air; the full tool sets it from altitude and temperature"></span>
+          <span class="w-made">Made by Muhammad Moosa Zafar</span>
+        </div>
 
-        <div class="esp-ctl">
-          <div class="esp-row">
-            <label for="esp-q">Airflow <output id="esp-q-o" for="esp-q"></output></label>
-            <input type="range" id="esp-q" min="200" max="2500" step="50" value="900">
-          </div>
-          <div class="esp-row">
-            <label for="esp-w">Duct width <output id="esp-w-o" for="esp-w"></output></label>
-            <input type="range" id="esp-w" min="200" max="1200" step="50" value="500">
-          </div>
-          <div class="esp-row">
-            <label for="esp-h">Duct height <output id="esp-h-o" for="esp-h"></output></label>
-            <input type="range" id="esp-h" min="150" max="600" step="50" value="300">
-          </div>
-          <div class="esp-row">
-            <label for="esp-len">Straight duct, total <output id="esp-len-o" for="esp-len"></output></label>
-            <input type="range" id="esp-len" min="2" max="60" step="1" value="24">
-          </div>
-          <div class="esp-row">
-            <p class="lbl" id="esp-elb-l">Elbows</p>
-            <div class="esp-seg" role="group" aria-labelledby="esp-elb-l">
-              <button type="button" data-elbow="smooth" aria-pressed="true">Smooth radius</button>
-              <button type="button" data-elbow="miter" aria-pressed="false">Mitered</button>
+        <div class="w-body">
+          <div class="w-left">
+            <h3>System Components</h3>
+            <div class="w-listbox">
+              <pre class="w-listhead" id="esp-list-head" aria-hidden="true"></pre>
+              <ul class="w-list" id="esp-list" role="listbox" aria-label="System components"></ul>
             </div>
-            <p class="esp-hint">A square mitered corner turns the air hard. Switch and watch the elbows' share of the total.</p>
+            <div class="w-tot">
+              <label>Safety Factor: <input id="esp-sf" value="15" inputmode="decimal"> %</label>
+              <p class="t1" id="esp-total"></p>
+              <p class="t2" id="esp-sftotal"></p>
+              <p class="t3" id="esp-legend" hidden>! = a warning on that component</p>
+            </div>
           </div>
-          <div class="esp-row">
-            <label for="esp-damper">Damper blades <output id="esp-damper-o" for="esp-damper"></output></label>
-            <input type="range" id="esp-damper" min="0" max="50" step="5" value="0">
+
+          <div class="w-mid">
+            <h3>Select Fitting</h3>
+            <ul class="w-tree" id="esp-tree" aria-label="Fitting types"></ul>
+            <h3 class="ed-h">Component Editor</h3>
+            <p class="ed-title" id="esp-ed-title"></p>
+            <div class="w-editor" id="esp-editor"></div>
+          </div>
+
+          <div class="w-right">
+            <figure class="w-fig" id="esp-fig" aria-hidden="true">
+              <svg viewBox="0 0 720 270" role="presentation">
+                <g class="c-duct">
+                  <rect class="fan" x="16" y="30" width="78" height="70" rx="4"/>
+                  <circle class="fan" cx="55" cy="65" r="22"/>
+                  <path class="fan" d="M55 65 L55 45 M55 65 L72 76 M55 65 L38 76"/>
+                  <path class="wall" d="M94 50 H300 M94 80 H300 M320 100 V170 M350 100 V170 M380 200 H660 M380 230 H660"/>
+                  <path class="flow" d="M120 65 H170"/><path class="flowhead" d="M170 61 L178 65 L170 69Z"/>
+                  <text x="55" y="120" text-anchor="middle">FAN</text>
+                  <text x="212" y="36" text-anchor="middle">STRAIGHT DUCT, 3 RUNS</text>
+                  <text class="dp" x="200" y="104" text-anchor="middle" data-dp="duct"></text>
+                </g>
+                <g class="c-elbow">
+                  <g class="e-smooth"><path class="wall" d="M300 50 A50 50 0 0 1 350 100 M300 80 A20 20 0 0 1 320 100 M320 170 A60 60 0 0 0 380 230 M350 170 A30 30 0 0 0 380 200"/></g>
+                  <g class="e-split"><path class="vane" d="M300 65 A35 35 0 0 1 335 100 M335 170 A45 45 0 0 0 380 215"/></g>
+                  <g class="e-miter"><path class="wall" d="M300 50 H350 V100 M300 80 H320 V100 M320 170 V230 H380 M350 170 V200 H380"/><path class="thin" d="M320 80 L350 50 M320 230 L350 200"/></g>
+                  <g class="e-vanes"><path class="vane" d="M320 71 q6 0 6 6 M326 65 q6 0 6 6 M332 59 q6 0 6 6 M338 53 q6 0 6 6 M323 218 q0 6 6 6 M329 212 q0 6 6 6 M335 206 q0 6 6 6 M341 200 q0 6 6 6"/></g>
+                  <text x="368" y="124">ELBOWS</text>
+                  <text class="dp" x="368" y="148" data-dp="elbow"></text>
+                </g>
+                <g class="c-damper">
+                  <path class="thin" d="M500 196 V234"/>
+                  <line class="blade" id="esp-b1" x1="491" y1="208" x2="509" y2="208"/>
+                  <line class="blade" id="esp-b2" x1="491" y1="222" x2="509" y2="222"/>
+                  <text x="500" y="186" text-anchor="middle">DAMPER</text>
+                  <text class="dp" x="500" y="258" text-anchor="middle" data-dp="damper"></text>
+                </g>
+                <g class="c-exit">
+                  <path class="flow" d="M668 208 H698 M668 222 H698"/>
+                  <path class="flowhead" d="M698 204 L706 208 L698 212Z M698 218 L706 222 L698 226Z"/>
+                  <text x="690" y="186" text-anchor="middle">ROOM</text>
+                  <text class="dp" x="690" y="258" text-anchor="middle" data-dp="exit"></text>
+                </g>
+              </svg>
+            </figure>
+            <div class="w-res">
+              <h3>Results</h3>
+              <dl id="esp-res"></dl>
+              <ul class="w-notes" id="esp-notes"></ul>
+            </div>
           </div>
         </div>
+        <p class="visually-hidden-dup" id="esp-live" aria-live="polite"></p>
+      </div>
 
-        <p class="esp-mini" aria-hidden="true">ESP <b id="esp-mini-pa"></b> Pa · <span id="esp-mini-in"></span> in. WC</p>
+      <p class="esp-mini" aria-hidden="true">ESP <b id="esp-mini-pa"></b> Pa · <span id="esp-mini-in"></span> in. WC</p>
 
-        <div class="esp-out">
-          <div class="esp-wm" aria-hidden="true"></div>
-          <div class="esp-total">
-            <span class="k">External static pressure</span>
-            <span class="big"><span id="esp-total-pa"></span><small>Pa</small></span>
-            <span class="alt"><span id="esp-total-in"></span> in. WC</span>
-          </div>
-          <p class="esp-v" id="esp-v"></p>
-          <table class="esp-tbl">
-            <thead><tr><th scope="col">Component</th><th scope="col" class="n">Co</th><th scope="col" class="n">ΔP, Pa</th><th scope="col"><span class="visually-hidden-dup">Share</span></th></tr></thead>
-            <tbody id="esp-rows"></tbody>
-          </table>
-          <ul class="esp-notes" id="esp-notes" hidden></ul>
-          <p class="visually-hidden-dup" id="esp-live" aria-live="polite"></p>
-          <p class="esp-src">Standard air, 1.204 kg/m³. Straight duct by Darcy–Weisbach with the Altshul–Tsal friction factor on the equivalent round duct. Loss coefficients from their original sources: elbows and exit, Idelchik et al. (1986), <i>Handbook of Hydraulic Resistance</i>; opposed blade damper (blade ratio 0.5), Brown and Fellows (1957).</p>
-        </div>
+      <p class="esp-src">Standard air, 1.204 kg/m³. Straight duct by Darcy–Weisbach with the Altshul–Tsal friction factor on the equivalent round duct. Only the loss coefficients this example needs are included, from their original sources: smooth and mitered elbows and the exit, Idelchik et al. (1986), <i>Handbook of Hydraulic Resistance</i>; splitter-vane elbow, Locklin (1950); turning vanes, Rozell (1974); opposed blade damper (blade ratio 0.5), Brown and Fellows (1957).</p>
 
-        <div class="esp-cta">
-          <p><b>This is one example run with four kinds of component.</b> The desktop tool covers 43 published fitting types plus straight duct and fixed-loss equipment, both paths through tees and wyes, air density from altitude and temperature, SI or imperial entry, saved projects, and an Excel export laid out as an ESP calculation sheet.</p>
-          <a href="mailto:moosazafar@gmail.com?subject=HVAC%20ESP%20Calculator">Ask me about the full tool <span aria-hidden="true">→</span></a>
-        </div>
+      <div class="esp-cta">
+        <p><b>This is one example run.</b> The desktop tool covers 43 published fitting types plus straight duct and fixed-loss equipment, both paths through tees and wyes, air density from altitude and temperature, saved projects, and an Excel export laid out as an ESP calculation sheet.</p>
+        <a href="mailto:moosazafar@gmail.com?subject=HVAC%20ESP%20Calculator">Ask me about the full tool <span aria-hidden="true">→</span></a>
       </div>
     </section>
 
@@ -248,6 +247,6 @@
 
 <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
 <script src="/assets/site.js?v=1.5.0" defer></script>
-<script src="/engineering/esp-calculator/demo.js?v=1" defer></script>
+<script src="/engineering/esp-calculator/demo.js?v=2" defer></script>
 </body>
 </html>
