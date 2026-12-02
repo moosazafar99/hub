@@ -643,3 +643,39 @@ footer a:hover{color:var(--accent);}
 .proj-cta{margin:.2rem 0 0;}
 a.nsec{color:inherit;text-decoration:none;}
 a.nsec:hover,a.nsec:focus-visible{color:var(--accent);}
+
+/* Cards with an image (v1.5.0): image beside the text on desktop, above it on
+   tablets and phones. The 3D card's image is a transparent cut-out of the
+   model, so it sits on either theme without a frame. */
+.proj.has-thumb{grid-template-columns:72px minmax(0,1fr) minmax(260px,36%);}
+.proj.has-thumb .proj-right{align-items:stretch;gap:1rem;}
+.proj.has-thumb .proj-thumb{margin:0;max-width:none;width:100%;position:relative;}
+.proj.has-thumb .proj-thumb img{aspect-ratio:auto;height:auto;}
+.proj-meta{display:flex;flex-direction:row;gap:1rem;align-items:center;justify-content:flex-end;}
+.proj-thumb-cut{border:0 !important;display:flex !important;justify-content:center;
+  background:radial-gradient(58% 52% at 50% 55%,rgba(201,169,110,.12),transparent 72%);}
+.proj.has-thumb .proj-thumb-cut img{width:auto;max-width:100%;max-height:360px;}
+.thumb-tag{position:absolute;left:.75rem;top:.75rem;font-size:var(--micro);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);border:1px solid var(--accent);padding:.25rem .55rem;background:var(--bg);}
+/* Buttons: the 3D link is the one thing on the page that must not be missed. */
+.btn-solid,.btn-line{display:inline-flex;align-items:center;gap:.6rem;padding:.85rem 1.3rem;font-size:.75rem;
+  letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border:1px solid var(--accent);
+  transition:background .2s,color .2s;}
+.btn-solid{background:var(--accent);color:var(--bg);font-weight:500;}
+.btn-solid:hover,.btn-solid:focus-visible{background:transparent;color:var(--accent);}
+.btn-line{color:var(--accent);background:transparent;}
+.btn-line:hover,.btn-line:focus-visible{background:var(--accent);color:var(--bg);}
+.btn-solid svg{width:1.2em;height:1.2em;flex:none;}
+@media (max-width:1000px){
+  .proj.has-thumb{grid-template-columns:60px 1fr;}
+  .proj.has-thumb .proj-right{display:contents;}
+  .proj.has-thumb .proj-thumb{grid-column:1/-1;order:-1;max-width:560px;margin:0 0 1rem;}
+  .proj.has-thumb .proj-meta{grid-column:1/-1;flex-direction:row;align-items:center;margin-top:.5rem;}
+  .proj.has-thumb .proj-thumb-cut img{max-height:300px;}
+}
+@media (max-width:768px){
+  .proj.has-thumb{grid-template-columns:1fr;}
+  .btn-solid,.btn-line{display:flex;width:100%;justify-content:center;padding:1rem;}
+}
+.proj.has-thumb .proj-thumb:not(.proj-thumb-cut){max-width:430px;margin-left:auto;}
+@media (max-width:1000px){ .proj.has-thumb .proj-thumb:not(.proj-thumb-cut){margin-left:0;} }
