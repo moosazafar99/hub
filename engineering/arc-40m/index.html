@@ -72,7 +72,34 @@ h1{font:400 clamp(34px,4.4vw,52px)/1.02 var(--serif);letter-spacing:-.02em;margi
 .info p{margin:5px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
 .info p.sz{color:var(--accent);font-variant-numeric:tabular-nums}
 .hint{margin:10px 0 0;font-size:13px;color:var(--accent)}
-.panel .readout{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:15px;font-weight:500;color:var(--accent);font-variant-numeric:tabular-nums}
+/* How it works: which pipe the wheels are on and how far it pushes the wedge, big enough to read at a glance.
+   Under the pipe on computers, between the model and the text on phones; the sizes are buttons. */
+.gauge{position:absolute;left:0;top:0;z-index:4;display:flex;align-items:stretch;gap:28px;padding:12px 16px 13px;background:var(--panel);border:1px solid var(--line);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.gauge.on{opacity:1;visibility:visible}
+.g-col{display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.g-lbl{margin:0;font-size:11px;line-height:1;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.g-stops{display:flex;gap:4px;align-items:center}
+.g-stops button{all:unset;box-sizing:border-box;cursor:pointer;height:36px;min-width:42px;padding:0 12px;display:grid;place-content:center;font:500 15px/1 var(--sans);color:var(--muted);border:1px solid var(--line);transition:background-color .3s,color .3s,border-color .3s}
+.g-stops button:hover{color:var(--ink);border-color:var(--ink)}
+.g-stops button.at{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.g-stops button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.g-stops .g-play{margin-left:6px;min-width:36px;padding:0;color:var(--ink)}
+.g-play svg{width:13px;height:13px;fill:currentColor}
+.g-num{margin:0;font:500 42px/36px var(--serif);color:var(--accent);white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
+.g-num #g-lift{display:inline-block;min-width:1.45em;text-align:right}
+.g-num small{font-size:.5em;margin-left:.2em;color:var(--muted);font-family:var(--sans);font-weight:500}
+.g-arr{width:.42em;height:.62em;margin-right:.12em;vertical-align:-.02em;transition:opacity .3s}
+@media (min-width:900px) and (max-width:1099px), (min-width:900px) and (max-height:720px){
+  .gauge{gap:20px;padding:10px 12px 11px}
+  .g-lbl{font-size:10px;letter-spacing:.11em}
+  .g-stops button{height:31px;min-width:36px;padding:0 10px;font-size:14px}
+  .g-stops .g-play{min-width:31px}
+  .g-num{font-size:36px;line-height:31px}
+}
+@media (min-width:900px) and (max-width:999px){
+  .gauge{gap:14px}
+  .g-stops button{min-width:32px;padding:0 8px}
+}
 .marks{position:absolute;inset:0;pointer-events:none;z-index:3}
 .marks svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .marks line{stroke:var(--accent);stroke-width:1.5}
@@ -183,6 +210,13 @@ footer{padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom,0px));bord
   .panel .note{display:none}
   .fits{gap:5px;margin-top:8px}
   .detail>p{display:none}
+  .gauge{left:var(--gut);right:var(--gut);max-width:560px;margin-inline:auto;justify-content:space-between;gap:10px;padding:10px 12px 11px}
+  .g-lbl{font-size:10px;letter-spacing:.1em;white-space:nowrap}
+  .g-stops{gap:3px}
+  .g-stops button{height:30px;min-width:32px;padding:0 8px;font-size:13px}
+  .g-stops .g-play{min-width:30px;margin-left:3px}
+  .g-num{font-size:32px;line-height:30px}
+  .stage.gauge-on .hint{display:none}
   .zoom{bottom:auto;top:50%;transform:translateY(-50%)}
   .zoom button{width:36px;height:36px}
   .legend{gap:4px 10px;margin-top:8px;font-size:12px}
@@ -219,6 +253,18 @@ footer{padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom,0px));bord
 @media (max-height:640px) and (max-width:899px){
   .panel p:not(:first-of-type){display:none}
 }
+/* small phones: the pipe readout stays on one line and gives the model as much room as it can */
+@media (max-width:380px){
+  .g-lbl{font-size:9.5px;letter-spacing:.06em}
+  .g-stops button{min-width:28px;padding:0 6px}
+}
+@media (max-height:700px) and (max-width:899px){
+  .gauge{padding:8px 10px 9px}
+  .g-col{gap:6px}
+  .g-stops button{height:27px}
+  .g-stops .g-play{min-width:27px}
+  .g-num{font-size:28px;line-height:27px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -228,6 +274,18 @@ footer{padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom,0px));bord
   <div class="stage" id="stage">
     <canvas id="cv" aria-label="3D model of a magnetic probe-holder assembly"></canvas>
     <div class="marks" id="marks" aria-hidden="true"></div>
+    <div class="gauge" id="gauge" hidden>
+      <div class="g-col">
+        <p class="g-lbl" id="g-lbl">Pipe size</p>
+        <div class="g-stops" id="g-stops" role="group" aria-labelledby="g-lbl">
+          <button type="button" class="g-play" id="g-play" aria-label="Pause on this pipe size"><svg viewBox="0 0 14 14" aria-hidden="true"></svg></button>
+        </div>
+      </div>
+      <div class="g-col">
+        <p class="g-lbl">Wedge pushed up</p>
+        <p class="g-num"><svg class="g-arr" viewBox="0 0 10 16" aria-hidden="true"><path d="M5 15V2M1 6l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span id="g-lift">0.0</span><small>mm</small></p>
+      </div>
+    </div>
     <div class="zoom" role="group" aria-label="Zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Reset zoom">Fit</button></div>
     <div class="info" id="info" role="status" aria-live="polite"><b></b><p class="tx"></p><p class="sz"></p></div>
     <div class="head">
@@ -261,7 +319,6 @@ footer{padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom,0px));bord
       <h2>The springs keep the wedge on the surface</h2>
       <p>The wedge hangs between the two scanner linkers. On a pipe the crown rises between the wheels and pushes the wedge up; the linkers slide up the M2 rails and compress the springs, so the wedge stays pressed on while the magnetic wheels hold the frame. Here the surface goes from flat plate to a 6″ pipe.</p>
       <p class="note">Cut at the joint between the front and back halves, through the linkers' noses where they plug into the wedge's side sockets. The wedge is a generic flat one; a wedge for pipe would be contoured to its diameter.</p>
-      <p class="readout" id="readout" aria-live="off" hidden></p>
     </div></section>
 
     <section class="step"><div class="panel">
@@ -556,7 +613,7 @@ function makeSurface(model, holder, S) {
   const mat = new THREE.MeshStandardMaterial({ color: 0x8b9099, metalness: 0.45, roughness: 0.55 });
   const mesh = new THREE.Mesh(geo, mat);
   const stops = S.stops.map(([label, od]) => ({ label: String(label), k: od > 0 ? 2 / od : 0 }));
-  const sf = { mesh, geo, holder, up, along, lat, base, half, wall, y0, y1, a: S.half, r: S.r, stops, clock: 0, text: '' };
+  const sf = { mesh, geo, holder, up, along, lat, base, half, wall, y0, y1, a: S.half, r: S.r, stops, clock: 0, pin: null, k: null };
   sf.liftFor = k => { const Rr = (k > 0 ? 1 / k : Infinity) + sf.r; return k > 0 ? sf.a * sf.a / (Rr + Math.sqrt(Rr * Rr - sf.a * sf.a)) : 0; };
   sf.shape = (k, h) => {
     const P = geo.attributes.position.array, v = new V3();
@@ -700,7 +757,6 @@ function clearHover() {
   hlMats.forEach(c => c.dispose()); hlMats.clear();
 }
 let model = null;
-const readoutEl = $('#readout');
 const marksEl = $('#marks'), fitsEl = $('#fits'), railDetail = $('#rail-detail'), legendEl = $('#legend'), titleEl = $('#title');
 /* one title per chapter: a model's story can name them, otherwise these */
 function chapterTitle(i) {
@@ -740,6 +796,78 @@ function applyDetail(m) {
     return el;
   });
 }
+/* ---------- How it works: the pipe size and the wedge lift, read at a glance ----------
+   The sizes play in turn (hold, then roll to the next); pressing a size holds it until play is pressed. */
+const SURF_HOLD = 1.4, SURF_MOVE = 1.1;
+const gaugeEl = $('#gauge'), zoomEl = $('.zoom');
+const G = { stops: $('#g-stops'), play: $('#g-play'), lift: $('#g-lift'), arr: $('.g-arr'), chips: [], at: -1, mm: '', on: false, h: 0 };
+const ICON = { pause: '<path d="M3 2h3v10H3zM8 2h3v10H8z"/>', play: '<path d="M3.5 1.6v10.8L12.5 7z"/>' };
+function syncPlay() {
+  const SF = model && model.surface, held = !SF || SF.pin != null;
+  G.play.hidden = reduce.matches;
+  G.play.firstElementChild.innerHTML = held ? ICON.play : ICON.pause;
+  G.play.setAttribute('aria-label', held ? 'Play the pipe sizes' : 'Pause on this pipe size');
+  G.chips.forEach((c, i) => c.setAttribute('aria-pressed', String(!!SF && SF.pin === i)));
+}
+function applyGauge(m) {
+  G.chips.forEach(c => c.remove());
+  G.chips = []; G.at = -1; G.mm = ''; G.on = false;
+  gaugeEl.classList.remove('on'); stage.classList.remove('gauge-on');
+  const SF = m.surface;
+  gaugeEl.hidden = !SF;
+  if (SF) {
+    SF.pin = null; SF.k = null;
+    G.chips = SF.stops.map((s, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = s.label.replace(/\s*(pipe|plate)$/i, '') || s.label;   // "6″ pipe" shows as 6″
+      b.setAttribute('aria-label', s.label);
+      b.addEventListener('click', () => { SF.pin = i; syncPlay(); });
+      G.stops.insertBefore(b, G.play);
+      return b;
+    });
+  }
+  syncPlay();
+}
+G.play.addEventListener('click', () => {
+  const SF = model && model.surface;
+  if (!SF) return;
+  if (SF.pin == null) SF.pin = Math.max(0, G.at);
+  else { SF.clock = SF.pin * (SURF_HOLD + SURF_MOVE); SF.pin = null; }   // carry on from the size on show
+  syncPlay();
+});
+if (reduce.addEventListener) reduce.addEventListener('change', syncPlay);
+function showGauge(SF, at, lift, tw) {
+  const on = tw > 0.4;
+  if (on !== G.on) { G.on = on; gaugeEl.classList.toggle('on', on); stage.classList.toggle('gauge-on', on); }
+  if (at !== G.at) { G.at = at; G.chips.forEach((c, i) => c.classList.toggle('at', i === at)); }
+  const mm = (lift * 1000).toFixed(1);
+  if (mm !== G.mm) { G.mm = mm; G.lift.textContent = mm; G.arr.style.opacity = mm === '0.0' ? '0.25' : '1'; }
+}
+/* computers: centred under the pipe, clear of the text card and the zoom buttons (roomFor keeps the model
+   above it); phones: just above the text card (layoutBand keeps the model above it) */
+function placeGauge() {
+  const W = stage.clientWidth, H = stage.clientHeight, gh = G.h;
+  if (W >= 900) {
+    const SF = model.surface, B = SF.frameBox;
+    SF.mesh.updateMatrixWorld();
+    let xa = Infinity, xb = -Infinity, yb = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      corner.set(i & 1 ? B.max.x : B.min.x, i & 2 ? B.max.y : B.min.y, i & 4 ? B.max.z : B.min.z).applyMatrix4(SF.mesh.matrixWorld).project(camera);
+      const x = (corner.x + 1) / 2 * W, y = (1 - corner.y) / 2 * H;
+      xa = Math.min(xa, x); xb = Math.max(xb, x); yb = Math.max(yb, y);
+    }
+    const gw = gaugeEl.offsetWidth, zr = zoomEl.getBoundingClientRect();
+    const lo = steps[1].querySelector('.panel').getBoundingClientRect().right + 20;
+    const hi = (zr.width ? zr.left - 16 : W - 24) - gw;
+    const x = Math.max(lo, Math.min(hi, (xa + xb) / 2 - gw / 2));
+    const y = Math.min(yb + 14, H - gh - 24);
+    gaugeEl.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  } else {
+    gaugeEl.style.transform = `translate(0,${(panelTopPx - 16 - gh).toFixed(1)}px)`;
+  }
+}
+
 function useModel(m) {
   if (m.surface && !m.surface.mesh.parent) { m.surface.holder.add(m.surface.mesh); m.parts.push(m.surface.part); }
   if (model) {
@@ -751,8 +879,8 @@ function useModel(m) {
   ground.position.y = m.groundY;
   clearHover();
   camT.ok = false; lookCur.ok = false;
-  readoutEl.hidden = true; readoutEl.textContent = '';
   applyStory(m.story || null, !!m.isHome);
+  applyGauge(m);
   applyDetail(m);
   setTitle(Math.max(0, activeStep));
   stage.classList.remove('waiting');
@@ -870,16 +998,19 @@ function restTop(i, h) {
   const st = steps[clamp(i, 0, steps.length - 1)], panel = st.querySelector('.panel');
   return clamp(panel.offsetTop - st.offsetTop, h * 0.4, h);
 }
-let headPx = 0;
+let headPx = 0, panelTopPx = 0;
 function layoutBand(p, dt) {
   const w = stage.clientWidth, h = stage.clientHeight;
   if (w >= 900) { band = [0.2, 0.95]; return; }
   const i = Math.floor(p), f = ease(clamp(p - i));
   const top = lerp(restTop(i, h), restTop(i + 1, h), f);
+  panelTopPx = top;
   const sr = stage.getBoundingClientRect();
   headPx = damp(headPx || 1, $('.head').getBoundingClientRect().bottom - sr.top + 8, dt, 0.3, 'head');
-  band = [headPx / h, (top - 10) / h];
-  const want = h / 2 - (headPx + top - 10) / 2;
+  // How it works: the pipe readout sits between the model and the text, so the model keeps above it
+  const bottom = top - 10 - (model && model.surface ? clamp(cur.tv) * (G.h + 12) : 0);
+  band = [headPx / h, bottom / h];
+  const want = h / 2 - (headPx + bottom) / 2;
   const next = damp(offY, want, dt, 0.35, 'offY');
   if (Math.abs(next - offY) > 0.05) { offY = next; camera.setViewOffset(w, h, 0, offY, w, h); camera.updateProjectionMatrix(); }
 }
@@ -896,7 +1027,9 @@ function roomFor(dir, d) {
   camera.lookAt(target);
   camera.updateMatrixWorld();
   const wide = stage.clientWidth >= 900;
-  const [x0, x1, y0, y1] = wide ? [-0.45, 0.95, -0.9, 0.78] : [-0.95, 0.95, 1 - 2 * band[1], 1 - 2 * band[0]];
+  // computers, How it works: the bottom keeps room for the pipe readout (its height, 24 px margin, 14 px gap)
+  const gRoom = wide && model.surface ? clamp(cur.tv) * (G.h + 38) : 0;
+  const [x0, x1, y0, y1] = wide ? [-0.45, 0.95, Math.max(-0.9, -1 + 2 * gRoom / stage.clientHeight), 0.78] : [-0.95, 0.95, 1 - 2 * band[1], 1 - 2 * band[0]];
   const o = corner.copy(target).project(camera);
   const ox = o.x, oy = o.y;
   let s = 1;
@@ -998,6 +1131,7 @@ function frame(now) {
   if (!running || !model) return;
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const p = progress();
+  G.h = gaugeEl.hidden ? 0 : gaugeEl.offsetHeight;
   layoutBand(p, Math.max(0.001, dt));
   const want = desired(p);
   const k = 1 - Math.exp(-dt * 7);          // still used for zoom panning and hover
@@ -1089,21 +1223,23 @@ function frame(now) {
   let lift = tw > 0.001 ? model.travel.max * tw * (reduce.matches ? 0.6 : 0.5 - 0.5 * Math.cos(now / 1000 * 2)) : 0;
   const SF = model.surface;
   if (SF) {
-    // flat plate, 12", 8", 6" and back: hold each size, then roll smoothly (in curvature) to the next
-    const HOLD = 1.4, MOVE = 1.1, n = SF.stops.length;
-    SF.clock = tw < 0.05 ? 0 : SF.clock + (tw > 0.9 ? dt : 0);
-    let kk, at;
-    if (reduce.matches) { at = n - 1; kk = SF.stops[at].k; }
+    // flat plate, 12", 8", 6" and back: hold each size, then roll smoothly (in curvature) to the next;
+    // a size the reader presses holds until play is pressed
+    const n = SF.stops.length, cyc = SURF_HOLD + SURF_MOVE;
+    if (tw < 0.05) SF.clock = 0;
+    else if (tw > 0.9 && SF.pin == null) SF.clock += dt;
+    let goal, at;
+    if (SF.pin != null || reduce.matches) { at = SF.pin ?? n - 1; goal = SF.stops[at].k; }
     else {
-      const t = SF.clock % (n * (HOLD + MOVE)), i = Math.floor(t / (HOLD + MOVE)), loc = t - i * (HOLD + MOVE), j = (i + 1) % n;
-      const m = ease(clamp((loc - HOLD) / MOVE));
-      kk = lerp(SF.stops[i].k, SF.stops[j].k, m); at = m < 0.5 ? i : j;
+      const t = SF.clock % (n * cyc), i = Math.floor(t / cyc), loc = t - i * cyc, j = (i + 1) % n;
+      goal = lerp(SF.stops[i].k, SF.stops[j].k, ease(clamp((loc - SURF_HOLD) / SURF_MOVE)));
+      at = loc < SURF_HOLD ? i : j;              // the readout names the size it is rolling to
     }
-    const crown = SF.liftFor(kk) - (1 - tw) * 0.025;   // the surface rises into place as the chapter opens
-    if (SF.mesh.visible) SF.shape(kk, crown);
+    SF.k = SF.k == null || reduce.matches ? goal : damp(SF.k, goal, dt, 0.3, 'sfk');
+    const crown = SF.liftFor(SF.k) - (1 - tw) * 0.025;   // the surface rises into place as the chapter opens
+    if (SF.mesh.visible) SF.shape(SF.k, crown);
     lift = Math.max(0, crown);
-    const txt = tw < 0.3 ? '' : SF.stops[at].k === 0 && lift < 0.00005 ? `${SF.stops[at].label}: wedge at rest` : `${SF.stops[at].label}: wedge pushed up ${(lift * 1000).toFixed(1)} mm`;
-    if (txt !== SF.text) { SF.text = txt; readoutEl.textContent = txt; readoutEl.hidden = !txt; }
+    showGauge(SF, at, lift, tw);
   }
   for (const pt of model.parts) {
     if (pt.ride && lift) pt.obj.position.addScaledVector(model.travel.axis, lift);
@@ -1171,6 +1307,7 @@ function frame(now) {
   }
 
   renderer.render(scene, camera);
+  if (G.on && model.surface) placeGauge();
 
   // detail markers, pinned to the cut face
   const mo = model.detail ? clamp((cur.dt - 0.6) / 0.35) : 0;
@@ -1329,7 +1466,9 @@ if (q && /^\/?[\w\-./]+\.(glb|json|bin)$/.test(q) && !q.includes('..')) {
     go((anim ? idx : nearest()) + Math.sign(e.deltaY));
   }, { passive: false });
   addEventListener('keydown', e => {
-    if (!desktop.matches || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) return;
+    // sliders and fields keep their keys; a focused button keeps Space and Enter but still pages
+    if (!desktop.matches || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
     const k = e.key, base = anim ? idx : nearest();
     const to = k === 'PageDown' || k === 'ArrowDown' || (k === ' ' && !e.shiftKey) ? base + 1
              : k === 'PageUp' || k === 'ArrowUp' || (k === ' ' && e.shiftKey) ? base - 1
