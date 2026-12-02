@@ -100,6 +100,26 @@ h1{font:400 clamp(34px,4.4vw,52px)/1.02 var(--serif);letter-spacing:-.02em;margi
   .gauge{gap:14px}
   .g-stops button{min-width:32px;padding:0 8px}
 }
+/* phones: "See more" on each chapter card opens its full text in a sheet from the bottom */
+.more{display:none;align-items:center;gap:8px;margin:2px 0 0;padding:10px 0 6px;background:none;border:0;cursor:pointer;font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.more svg{width:11px;height:11px}
+.more:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sheet{position:fixed;inset:auto 0 0 0;margin:0;width:auto;max-width:none;max-height:none;padding:0;border:0;border-top:1px solid var(--line);background:var(--bg);color:var(--ink);box-shadow:0 -16px 48px rgba(0,0,0,.2)}
+.sheet::backdrop{background:rgba(5,5,4,.45)}
+.sheet[open]{animation:sheet-up .28s cubic-bezier(.2,.8,.2,1)}
+.sheet[open]::backdrop{animation:sheet-fade .28s ease-out}
+@keyframes sheet-up{from{transform:translateY(100%)}}
+@keyframes sheet-fade{from{opacity:0}}
+.sheet-in{max-height:min(80svh,720px);overflow:auto;overscroll-behavior:contain;padding:22px var(--gut) calc(26px + env(safe-area-inset-bottom,0px))}
+.sheet-in>*{max-width:600px}
+.sheet-x{position:absolute;top:10px;right:max(8px,calc(var(--gut) - 10px));width:44px;height:44px;display:grid;place-content:center;padding:0;background:var(--bg);border:1px solid var(--line);color:var(--ink);font:400 24px/1 var(--sans);cursor:pointer}
+.sheet-x:focus-visible{outline:2px solid var(--accent)}
+.sheet h2{font:500 28px/1.08 var(--serif);letter-spacing:-.01em;margin:0 0 12px;padding-right:48px}
+.sheet p{margin:0 0 12px;font-size:15px}
+.sheet .note{color:var(--muted);font-size:14px}
+.sheet .fits li{font-size:14px}
+html.sheet-open{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.sheet[open],.sheet[open]::backdrop{animation:none}}
 .marks{position:absolute;inset:0;pointer-events:none;z-index:3}
 .marks svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .marks line{stroke:var(--accent);stroke-width:1.5}
@@ -199,24 +219,34 @@ footer{padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom,0px));bord
   footer{scroll-snap-align:end}
 }
 @media (max-width:899px){
-  .rail{display:flex;gap:6px}
-  .rail button{font-size:0;width:18px;height:18px;padding:0}
+  /* the project name stays on the crumb's line; the chapter dashes sit beside the chapter title */
+  .head{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
+  .head>div{display:contents}
+  .crumb,.sub,.hint{grid-column:1/-1}
+  .rail{display:flex;gap:2px;grid-column:2;grid-row:2}
+  .rail button{font-size:0;width:18px;height:22px;padding:0}
   .rail button::after{right:auto;left:3px;width:12px;height:2px}
   .rail button[aria-current=step]::after{width:12px;left:3px;right:auto;background:var(--accent)}
+  .stage.later .hint{display:none}
   .step{align-items:flex-end;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
   .panel{width:100%;max-width:560px;padding:14px 16px 16px}
   .panel h2{font-size:24px;margin-bottom:6px}
   .panel p{font-size:14px;margin-bottom:6px}
   .panel .note{display:none}
+  /* chapter cards keep their headline; the rest opens in a sheet from "See more", so the model gets the room */
+  .panel.compact{padding:12px 16px 8px}
+  .panel.compact>:not(h2):not(.legend):not(.more){display:none}
+  .panel.compact h2{margin-bottom:0}
+  .panel.compact .legend{margin-top:8px}
+  .panel.compact .more{display:inline-flex}
   .fits{gap:5px;margin-top:8px}
   .detail>p{display:none}
-  .gauge{left:var(--gut);right:var(--gut);max-width:560px;margin-inline:auto;justify-content:space-between;gap:10px;padding:10px 12px 11px}
+  .gauge{left:var(--gut);right:var(--gut);max-width:560px;justify-content:space-between;gap:10px;padding:10px 12px 11px}
   .g-lbl{font-size:10px;letter-spacing:.1em;white-space:nowrap}
   .g-stops{gap:3px}
   .g-stops button{height:30px;min-width:32px;padding:0 8px;font-size:13px}
   .g-stops .g-play{min-width:30px;margin-left:3px}
   .g-num{font-size:32px;line-height:30px}
-  .stage.gauge-on .hint{display:none}
   .zoom{bottom:auto;top:50%;transform:translateY(-50%)}
   .zoom button{width:36px;height:36px}
   .legend{gap:4px 10px;margin-top:8px;font-size:12px}
@@ -361,6 +391,11 @@ part.position = base + dir * k</code></pre>
     </div></section>
   </div>
 </div>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-h">
+  <div class="sheet-in" id="sheet-in"></div>
+  <button type="button" class="sheet-x" id="sheet-x" aria-label="Close" autofocus>×</button>
+</dialog>
 
 <nav class="projnav" aria-label="More projects">
   <a class="pn-prev" href="/engineering/bridge-data-tools/" rel="prev"><span class="pn-lbl">← Previous project</span><span class="pn-ttl">Bridge Inspection Data Tools</span></a>
@@ -706,6 +741,40 @@ function applyStory(st, keepSub) {
     }
   });
 }
+
+/* ---------- phones: each chapter card keeps its headline; "See more" opens the full text in a sheet ---------- */
+const sheet = $('#sheet'), sheetIn = $('#sheet-in');
+function openSheet(panel) {
+  sheetIn.textContent = '';
+  for (const el of panel.children) {
+    if (el.classList.contains('more')) continue;
+    const c = el.cloneNode(true);             // copies the chapter as it reads now (story text, legend, fits)
+    c.removeAttribute('id');
+    c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    sheetIn.append(c);
+  }
+  const h = sheetIn.querySelector('h2');
+  if (h) h.id = 'sheet-h';
+  document.documentElement.classList.add('sheet-open');
+  sheet.showModal();
+  sheetIn.scrollTop = 0;
+}
+const closeSheet = () => { if (sheet.open) sheet.close(); };
+sheet.addEventListener('close', () => document.documentElement.classList.remove('sheet-open'));
+sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });   // a tap on the dimmed page
+$('#sheet-x').addEventListener('click', closeSheet);
+matchMedia('(max-width: 899px)').addEventListener('change', e => { if (!e.matches) closeSheet(); });
+steps.slice(0, 5).forEach((st, i) => {
+  const panel = st.querySelector('.panel'), h = panel.querySelector('h2');
+  h.id = 'ch-h-' + i;
+  panel.classList.add('compact');
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'more';
+  b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-describedby', h.id);
+  b.innerHTML = 'See more <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  b.addEventListener('click', () => openSheet(panel));
+  panel.append(b);
+});
 
 /* ---------- what is this part? hover on desktop, tap on touch ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -1198,6 +1267,9 @@ function frame(now) {
     else camT.set(damp(camT.x, tmp.x, dt, SMOOTH_AIM, 'tx'), damp(camT.y, tmp.y, dt, SMOOTH_AIM, 'ty'), damp(camT.z, tmp.z, dt, SMOOTH_AIM, 'tz'));
     target.copy(camT);
     let dWant = want.d * fitScale() * fit;
+    // phones: the chapter cards are short, so the model comes closer and fills the band; roomFor still
+    // backs it off wherever the parts would reach the edges, the title or the card
+    if (stage.clientWidth < 900) dWant *= 0.72;
     dWant *= roomFor(dir, dWant);
     const dd = ease(clamp(cur.dt));
     if (dd > 0.001 && model.detail) {
