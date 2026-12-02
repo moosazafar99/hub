@@ -160,16 +160,9 @@ h1{transition:opacity .2s}
 .ctl output{color:var(--muted);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;margin:2px 0 0;accent-color:var(--accent);height:28px}
 .seg{display:flex;gap:0;border:1px solid var(--line);width:max-content}
-.seg button,.btn{all:unset;cursor:pointer;font-size:14px;padding:9px 14px;line-height:1}
+.seg button{all:unset;cursor:pointer;font-size:14px;padding:9px 14px;line-height:1}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--accent)}
-.drop{border:1px dashed var(--muted);padding:12px 14px;display:grid;gap:8px}
-.drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
-.drop p{margin:0;font-size:13.5px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn{border:1px solid var(--ink);padding:9px 14px}
-.btn:hover{background:var(--ink);color:var(--bg)}
-#status{color:var(--muted);min-height:1.2em}
+.seg button:focus-visible{outline:2px solid var(--accent)}
 
 .band{padding:clamp(48px,7vw,96px) var(--gut)}
 .wrap{max-width:1180px;margin:0 auto}
@@ -251,8 +244,6 @@ footer{padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom,0px));bord
   .zoom button{width:36px;height:36px}
   .legend{gap:4px 10px;margin-top:8px;font-size:12px}
   .fits li{font-size:13px}
-  .drop{border:0;padding:0}
-  .drop>p:first-child{display:none}
   .ctl{gap:8px;margin-top:8px}
   .pipe{grid-template-columns:repeat(2,minmax(0,1fr))}
   .st:nth-child(3){padding-left:0;border-left:0}
@@ -390,15 +381,6 @@ footer{padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom,0px));bord
         <div><label for="ex">Explode <output id="exo" for="ex">45%</output></label><input type="range" id="ex" min="0" max="100" value="45"></div>
         <div><label for="sc">Section <output id="sco" for="sc">0%</output></label><input type="range" id="sc" min="0" max="100" value="0"></div>
         <div class="seg" role="group" aria-label="View style"><button type="button" data-w="0" aria-pressed="true">Shaded</button><button type="button" data-w="1" aria-pressed="false">X-ray</button></div>
-        <div class="drop" id="drop">
-          <p>Drop a <b>.glb</b> anywhere on the page to explode another assembly, one part per object.</p>
-          <div class="row">
-            <label class="btn" for="file">Choose a .glb</label>
-            <input type="file" id="file" accept=".glb,model/gltf-binary" hidden>
-            <button type="button" class="btn" id="reset" hidden>Back to the ARC 40M</button>
-          </div>
-          <p id="status" role="status"></p>
-        </div>
       </div>
     </div></section>
   </div>
@@ -1511,8 +1493,6 @@ document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click'
 
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
-const status = $('#status'), resetBtn = $('#reset'), drop = $('#drop');
-let homeBuf = null, homeName = '';
 /* The model ships sealed (AES-GCM, see tools/seal-model.cjs) so the file on its own is not a usable GLB.
    This only stops casual downloading: the key has to be in the page for the page to draw the model. */
 const SEAL_KEY = 'VCh8pbEBmw4mCXHo6CQP5ENLtoPTbax7oNUd/77RyKs=';
@@ -1528,33 +1508,15 @@ async function unseal(buf) {
 function failed(what) {
   $('.wait-msg p').textContent = `Couldn't load ${what}. Reload the page to try again.`;
 }
-function loadBuffer(buf, name, home = false) {
-  if (!home) status.textContent = `Reading ${name}…`;
+// This page shows only the ARC 40M: the lab's "drop your own .glb" loader was removed (2026-12-01).
+function loadBuffer(buf, name) {
   loader.parse(buf, '', gltf => {
     const m = fromGLTF(gltf.scene);
-    m.isHome = home;
-    if (!m.parts.length) { status.textContent = `${name} has no meshes to show.`; return; }
+    m.isHome = true;
+    if (!m.parts.length) { failed(`${name}: it has no parts`); return; }
     useModel(measure(m));
-    if (home) { status.textContent = ''; return; }
-    const n = m.parts.length, merged = n < 4 || m.parts.some(p => p.obj.isInstancedMesh);
-    status.textContent = `${name}: ${n} part${n === 1 ? '' : 's'}.` + (merged ? ' That few usually means meshes were merged or instanced on export.' : '');
-    resetBtn.hidden = !homeBuf;
-  }, err => { status.textContent = `Couldn't read ${name}: ${err.message || err}`; if (!model) failed(name); });
+  }, err => { if (!model) failed(`${name} (${err.message || err})`); });
 }
-function takeFile(f) {
-  if (!f) return;
-  if (!/\.glb$/i.test(f.name)) { status.textContent = 'That isn’t a .glb file. Export as glTF binary (.glb) and try again.'; return; }
-  f.arrayBuffer().then(b => loadBuffer(b, f.name));
-}
-$('#file').addEventListener('change', e => takeFile(e.target.files[0]));
-resetBtn.addEventListener('click', () => { if (homeBuf) loadBuffer(homeBuf.slice(0), homeName, true); status.textContent = ''; resetBtn.hidden = true; });
-addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
-addEventListener('dragleave', e => { if (!e.relatedTarget) drop.classList.remove('over'); });
-addEventListener('drop', e => {
-  e.preventDefault(); drop.classList.remove('over');
-  takeFile(e.dataTransfer.files[0]);
-  $('#bench').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
-});
 // a .json model is {"glb": "<base64>"}: the same GLB wrapped for hosts that only serve web types
 // Public page: only its own model loads. No ?model= override, so a crafted link
 // (for example ?model=//other.host/x.bin) can't show someone else's file here.
@@ -1562,8 +1524,8 @@ const q = defaultModel;
 if (q && /^\/?[\w\-./]+\.(glb|json|bin)$/.test(q) && !q.includes('..')) {
   fetch(q).then(r => { if (!r.ok) throw new Error(r.status); return q.endsWith('.json') ? r.json().then(j => Uint8Array.from(atob(j.glb), c => c.charCodeAt(0)).buffer) : r.arrayBuffer(); })
     .then(unseal)
-    .then(b => { homeBuf = b.slice(0); homeName = 'the ARC 40M'; loadBuffer(b, homeName, true); })
-    .catch(e => { status.textContent = `Couldn't load the model (${e.message}).`; failed(`the model (${e.message})`); });
+    .then(b => loadBuffer(b, 'the ARC 40M'))
+    .catch(e => failed(`the model (${e.message})`));
 } else failed('the model: no model is set for this page');
 }
 
