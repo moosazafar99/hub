@@ -164,7 +164,7 @@ footer{padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom,0px));bord
 
 /* phones and tablets: each chapter snaps into place, and a fast swipe stops at the next one;
    the footer closes the page. Computers get the same chapter-by-chapter feel from the
-   settle script at the end of the page (a mouse wheel has no momentum, so CSS mandatory
+   paging script at the end of the page (a mouse wheel has no momentum, so CSS mandatory
    snapping would pull every short scroll back to the same chapter). */
 @media (max-width:899px), (hover:none) and (pointer:coarse){
   html{scroll-snap-type:y mandatory}
@@ -1288,57 +1288,57 @@ if (q && /^\/?[\w\-./]+\.(glb|json|bin)$/.test(q) && !q.includes('..')) {
 } else failed('the model: no model is set for this page');
 }
 
-/* ---------- computers: settle on the next chapter after the wheel, trackpad or keys stop ----------
-   Phones snap with CSS. Here the visitor's own scrolling is never blocked or slowed (no
-   preventDefault, no wheel capture); once it comes to rest between two chapters, the page
-   glides to the next chapter in the direction they were going, which is what a phone flick
-   does. Scrolling again mid-glide takes over at once and counts from the chapter the glide
-   was heading to. Tiny nudges settle back. Reduced motion jumps instead of gliding. */
+/* ---------- computers: one wheel turn, swipe or key = one chapter, in one smooth move ----------
+   Phones snap with CSS and the flick's own momentum. A mouse wheel has no momentum, so here
+   the page takes the wheel on this page only: the first wheel event of a gesture starts one
+   continuous eased move to the next (or previous) chapter, and the rest of that gesture,
+   including a trackpad's momentum tail, is absorbed so it can't double-jump. Keys do the same.
+   Ctrl + wheel still zooms the model. Reduced motion jumps instead of gliding. */
 (() => {
   const desktop = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
-  const NUDGE = 24, IDLE = 140;
-  const KEYS = { PageDown: 1, PageUp: -1, ArrowDown: 1, ArrowUp: -1, ' ': 1, End: 1, Home: -1 };
-  let rest = scrollY, timer = 0, lastDir = 0, anim = null;
+  const QUIET = 200;                       // ms of wheel silence that ends a gesture
+  let anim = 0, idx = 0, busyUntil = 0;
   const points = () => {
     const tops = [...document.querySelectorAll('.step')].map(s => Math.round(s.getBoundingClientRect().top + scrollY));
     tops.push(Math.max(0, document.documentElement.scrollHeight - innerHeight));
     return [...new Set(tops)].sort((p, q) => p - q);
   };
-  const takeOver = dir => {
-    if (dir) lastDir = dir;
-    if (anim) { cancelAnimationFrame(anim.raf); rest = anim.to; anim = null; }
-  };
-  const glide = to => {
-    if (reduce.matches) { scrollTo(0, to); rest = to; return; }
-    const from = scrollY, dist = to - from, dur = Math.min(650, Math.max(320, 280 + Math.abs(dist) * 0.25)), t0 = performance.now();
-    const ease = t => 1 - Math.pow(1 - t, 3);
+  const nearest = () => { const y = scrollY, pts = points(); let b = 0; pts.forEach((t, i) => { if (Math.abs(t - y) < Math.abs(pts[b] - y)) b = i; }); return b; };
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const go = i => {
+    const pts = points();
+    idx = Math.max(0, Math.min(pts.length - 1, i));
+    const from = scrollY, to = pts[idx], dist = to - from;
+    if (anim) { cancelAnimationFrame(anim); anim = 0; }
+    if (Math.abs(dist) < 2) return;
+    if (reduce.matches) { scrollTo(0, to); return; }
+    const dur = Math.min(900, Math.max(600, 520 + Math.abs(dist) * 0.25)), t0 = performance.now();
     const step = now => {
       const t = Math.min(1, (now - t0) / dur);
       scrollTo(0, Math.round(from + dist * ease(t)));
-      if (t < 1) anim.raf = requestAnimationFrame(step);
-      else { rest = to; anim = null; }
+      anim = t < 1 ? requestAnimationFrame(step) : 0;
     };
-    anim = { to, raf: requestAnimationFrame(step) };
+    anim = requestAnimationFrame(step);
   };
-  const onRest = () => {
-    timer = 0;
-    if (anim || !desktop.matches) { if (!anim) rest = scrollY; return; }
-    const y = scrollY, pts = points();
-    if (pts.some(t => Math.abs(t - y) < 2)) { rest = y; return; }
-    // the wheel or key direction is the visitor's intent; position change is the fallback (scrollbar drags)
-    const moved = y - rest, dir = lastDir || Math.sign(moved);
-    lastDir = 0;
-    const target = Math.abs(moved) < NUDGE
-      ? pts.reduce((p, t) => Math.abs(t - y) < Math.abs(p - y) ? t : p, pts[0])
-      : dir > 0 ? pts.find(t => t > y) : [...pts].reverse().find(t => t < y);
-    if (target === undefined) { rest = y; return; }
-    glide(target);
-  };
-  addEventListener('wheel', e => { if (!e.ctrlKey && e.deltaY) takeOver(Math.sign(e.deltaY)); }, { passive: true });
-  addEventListener('keydown', e => { if (e.key in KEYS && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) takeOver(KEYS[e.key]); });
-  addEventListener('pointerdown', () => takeOver(0), { passive: true });
-  addEventListener('scroll', () => { if (anim) return; clearTimeout(timer); timer = setTimeout(onRest, IDLE); }, { passive: true });
-  addEventListener('resize', () => { takeOver(0); rest = scrollY; }, { passive: true });
+  addEventListener('wheel', e => {
+    if (!desktop.matches || e.ctrlKey || !e.deltaY) return;
+    e.preventDefault();
+    const now = performance.now(), fresh = now > busyUntil;
+    busyUntil = now + QUIET;                 // every event of the gesture keeps it busy
+    if (!fresh || anim) return;              // one chapter per gesture; absorb the tail
+    go((anim ? idx : nearest()) + Math.sign(e.deltaY));
+  }, { passive: false });
+  addEventListener('keydown', e => {
+    if (!desktop.matches || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) return;
+    const k = e.key, base = anim ? idx : nearest();
+    const to = k === 'PageDown' || k === 'ArrowDown' || (k === ' ' && !e.shiftKey) ? base + 1
+             : k === 'PageUp' || k === 'ArrowUp' || (k === ' ' && e.shiftKey) ? base - 1
+             : k === 'Home' ? 0 : k === 'End' ? points().length - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    go(to);
+  });
+  addEventListener('resize', () => { if (anim) { cancelAnimationFrame(anim); anim = 0; } }, { passive: true });
 })();
 </script>
 </body>
