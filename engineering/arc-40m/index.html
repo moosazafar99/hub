@@ -12,13 +12,13 @@
 <meta property="og:site_name" content="Moosa Zafar">
 <meta property="og:url" content="https://moosazafar.com/engineering/arc-40m/">
 <meta property="og:title" content="ARC 40M Probe Holder — Moosa Zafar">
-<meta property="og:description" content="A magnetic probe holder for ultrasonic pipe scanning, in interactive 3D: how it works, exploded, in section.">
+<meta property="og:description" content="A magnetic probe holder for ultrasonic pipe scanning, in interactive 3D: how it works, what changed and why, and inside the wheel.">
 <meta property="og:image" content="https://moosazafar.com/engineering/arc-40m/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://moosazafar.com/engineering/arc-40m/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="The ARC 40M magnetic probe holder taken apart on scroll: how the springs carry the wedge, an exploded view, a section and a close-up of the wheel fits, in three.js.">
+<meta name="description" content="The ARC 40M magnetic probe holder taken apart on scroll: how the springs carry the wedge, the design decisions behind the redesign, and a section through the wheel fits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;1,400&family=Syne:wght@400;500;700&display=swap" rel="stylesheet">
@@ -295,6 +295,19 @@ footer{padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom,0px));bord
   .g-stops .g-play{min-width:27px}
   .g-num{font-size:28px;line-height:27px}
 }
+/* computers with short screens: the longer chapter cards (design decisions, the wheel) still fit
+   (last in the sheet so it wins over the base card styles) */
+@media (min-width:900px) and (max-height:820px){
+  .stage.later .hint{display:none}
+  .step{padding-top:148px;padding-bottom:12px}
+  .panel{padding:15px 20px 16px}
+  .panel h2{font-size:25px;margin-bottom:7px}
+  .panel p{font-size:13.5px;line-height:1.5;margin-bottom:7px}
+  .panel .note{font-size:12.5px}
+  .fits{gap:5px;margin-top:7px}
+  .fits li{font-size:12.5px;line-height:1.4}
+  .legend{margin-top:7px;gap:3px 12px;font-size:12.5px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -304,6 +317,7 @@ footer{padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom,0px));bord
   <div class="stage" id="stage">
     <canvas id="cv" aria-label="3D model of a magnetic probe-holder assembly"></canvas>
     <div class="marks" id="marks" aria-hidden="true"></div>
+    <div class="marks" id="dmarks" aria-hidden="true"></div>
     <div class="gauge" id="gauge" hidden>
       <div class="g-col">
         <p class="g-lbl" id="g-lbl">Pipe size</p>
@@ -328,10 +342,9 @@ footer{padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom,0px));bord
       <ol class="rail" id="rail" aria-label="Chapters">
         <li><button type="button" data-i="0">Assembled</button></li>
         <li><button type="button" data-i="1">How it works</button></li>
-        <li><button type="button" data-i="2">Exploded</button></li>
-        <li><button type="button" data-i="3">Section</button></li>
-        <li><button type="button" data-i="4" id="rail-detail">Wheel</button></li>
-        <li><button type="button" data-i="5">Workbench</button></li>
+        <li><button type="button" data-i="2">Design decisions</button></li>
+        <li><button type="button" data-i="3" id="rail-detail">Wheel</button></li>
+        <li><button type="button" data-i="4">Workbench</button></li>
       </ol>
     </div>
     <div class="wait-msg"><p>Loading the model…</p></div>
@@ -352,16 +365,15 @@ footer{padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom,0px));bord
     </div></section>
 
     <section class="step"><div class="panel">
-      <h2>Screws first, then the halves, then the wheels</h2>
-      <p>The thumb and countersunk screws back out along their holes, the halves split front and back, the arms part at the hinge, and each wheel slides clear and fans out along its axle.</p>
-      <pre><code>k = ease((p - start) / (end - start))
-part.position = base + dir * k</code></pre>
-    </div></section>
-
-    <section class="step"><div class="panel">
-      <h2>A section through the wheel axles</h2>
-      <p>The cut sweeps past the side thumb screws and the countersunk joints, then stops on the axle of each wheel. Every part is hatched in its own colour; the TPU rings are orange-red.</p>
-      <p class="note">Cut faces are drawn with the stencil buffer on the cutting plane, so the cut can move every frame without a boolean.</p>
+      <h2>Built to come apart</h2>
+      <p>The original was PLA and glued shut: it broke quickly, its wheels stuck, it couldn't be opened to fix them, and its heat-set inserts fell out because their holes weren't toleranced for them.</p>
+      <ol class="fits" id="decide">
+        <li><span><b>Split arms.</b> Two halves per arm, held by countersunk M3 screws. They print flat with no overhangs, so the mating faces come out clean, and opening one reaches the rail to replace springs that rust and linkers that break.</span></li>
+        <li><span><b>Brass inserts.</b> All nine screws thread into brass heat-set inserts in holes sized for them, so it comes apart and goes back together without stripping the plastic.</span></li>
+        <li><span><b>Thumb screws, no tools.</b> The top one clamps the arms by friction; loosen it and each arm slides with its linker to take a different probe.</span></li>
+        <li><span><b>Polycarbonate end blocks.</b> PC holds its shape on hot pipes, where PLA softens quickly, and stands up to chemicals better.</span></li>
+        <li><span><b>Wheels that come apart.</b> Each runs on four MR105ZZ bearings on a binding post that unscrews. The next chapter goes inside one.</span></li>
+      </ol>
     </div></section>
 
     <section class="step"><div class="panel detail">
@@ -716,11 +728,13 @@ const GENERIC = [
   ['Assembled', 'Scroll to take the assembly apart.'],
   ['How it works', 'This model has no motion described, so the chapter shows it whole.'],
   ['Exploded view', 'Each part moves out from the assembly centre along its own line.'],
-  ['Section view', 'A plane cuts through the assembly; each part is hatched in its own colour.'],
   ['Close-up', 'This model has no close-up described.'],
 ];
+/* stories written for the earlier six-chapter page had a Section chapter at 3: skip it */
+const OLD6 = st => !!st && typeof st === 'object' && Array.isArray(st.titles) && st.titles.length === 6;
+const oldIdx = i => i < 3 ? i : i + 1;
 const sub = $('.sub');
-const storyEls = steps.slice(0, 5).map(sec => {
+const storyEls = steps.slice(0, steps.length - 1).map(sec => {
   const h = sec.querySelector('h2'), p = sec.querySelector('p'), note = sec.querySelector('.note');
   return { h, p, note, h0: h.innerHTML, p0: p.innerHTML, n0: note ? note.innerHTML : '' };
 });
@@ -730,7 +744,7 @@ function applyStory(st, keepSub) {
   // the ARC 40M keeps the page's own subtitle (Moosa's wording); dropped models may bring theirs
   if (st && typeof st.sub === 'string' && !keepSub) sub.textContent = st.sub;
   storyEls.forEach((E, i) => {
-    const t = st && Array.isArray(st.steps) && st.steps[i];
+    const t = st && Array.isArray(st.steps) && st.steps[OLD6(st) ? oldIdx(i) : i];
     if (t && typeof t.h === 'string') { E.h.textContent = t.h; E.p.textContent = String(t.p || ''); }
     else if (st === 'page') { E.h.innerHTML = E.h0; E.p.innerHTML = E.p0; }
     else { E.h.textContent = GENERIC[i][0]; E.p.textContent = GENERIC[i][1]; }
@@ -764,7 +778,7 @@ sheet.addEventListener('close', () => document.documentElement.classList.remove(
 sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });   // a tap on the dimmed page
 $('#sheet-x').addEventListener('click', closeSheet);
 matchMedia('(max-width: 899px)').addEventListener('change', e => { if (!e.matches) closeSheet(); });
-steps.slice(0, 5).forEach((st, i) => {
+steps.slice(0, steps.length - 1).forEach((st, i) => {
   const panel = st.querySelector('.panel'), h = panel.querySelector('h2');
   h.id = 'ch-h-' + i;
   panel.classList.add('compact');
@@ -827,11 +841,59 @@ function clearHover() {
 }
 let model = null;
 const marksEl = $('#marks'), fitsEl = $('#fits'), railDetail = $('#rail-detail'), legendEl = $('#legend'), titleEl = $('#title');
-/* one title per chapter: a model's story can name them, otherwise these */
+/* one title per chapter: the ARC 40M uses the page's own, a dropped model's story can name them, otherwise these */
+const HOME_TITLES = ['ARC 40M probe holder', 'How it works', 'Design decisions', 'Inside the wheel', 'Workbench'];
 function chapterTitle(i) {
+  if (model && model.isHome) return HOME_TITLES[i] || '';
   const st = model && model.story;
-  if (st && Array.isArray(st.titles) && typeof st.titles[i] === 'string') return st.titles[i];
-  return ['Assembled', 'How it works', 'Exploded view', 'Section view', 'Close-up', 'Workbench'][i] || '';
+  const t = st && Array.isArray(st.titles) ? st.titles[OLD6(st) ? oldIdx(i) : i] : null;
+  if (typeof t === 'string') return t;
+  return ['Assembled', 'How it works', 'Exploded view', 'Close-up', 'Workbench'][i] || '';
+}
+
+/* ---------- Design decisions: numbered markers on the exploded parts the list talks about ---------- */
+const DECIDE = ['Female arm, front half', 'M3 heat-set insert', 'M3×25 thumb screw', 'End block', 'M5×35 binding post'];
+const dmarksEl = $('#dmarks'), decideEl = $('#decide');
+let dMarks = [];
+[...decideEl.children].forEach((li, i) => {
+  li.addEventListener('pointerenter', () => { const d = dMarks.find(q => q.i === i); if (d) d.el.classList.add('on'); });
+  li.addEventListener('pointerleave', () => { const d = dMarks.find(q => q.i === i); if (d) d.el.classList.remove('on'); });
+});
+function applyDecisions(m) {
+  dmarksEl.textContent = ''; dMarks = [];
+  decideEl.hidden = !m.isHome;               // the list is about the ARC 40M only
+  if (!m.isHome) return;
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  dmarksEl.append(svg);
+  DECIDE.forEach((title, i) => {
+    const pt = m.parts.find(q => q.info.title.startsWith(title));
+    if (!pt) return;
+    const el = document.createElement('div'); el.className = 'mk'; el.textContent = String(i + 1);
+    el.line = document.createElementNS(NS, 'line'); el.dot = document.createElementNS(NS, 'circle'); el.dot.setAttribute('r', '3.5');
+    svg.append(el.line, el.dot); dmarksEl.append(el);
+    dMarks.push({ i, el, pt });
+  });
+}
+/* each number sits a little way out from its part, away from the middle of the exploded set,
+   clear of the text card */
+function placeDecisions() {
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const pts = dMarks.map(d => {
+    partBox.setFromObject(d.pt.obj).getCenter(tmp).project(camera);
+    return { d, x: (tmp.x + 1) / 2 * W, y: (1 - tmp.y) / 2 * H };
+  });
+  const cx = pts.reduce((s, q) => s + q.x, 0) / pts.length, cy = pts.reduce((s, q) => s + q.y, 0) / pts.length;
+  const card = steps[2].querySelector('.panel').getBoundingClientRect();
+  for (const q of pts) {
+    const dx = q.x - cx, dy = q.y - cy, L = Math.hypot(dx, dy) || 1;
+    let bx = clamp(q.x + dx / L * 44, 18, W - 18), by = clamp(q.y + dy / L * 44, 18, H - 18);
+    if (W >= 900) bx = Math.max(bx, card.right + 18); else by = Math.min(by, card.top - 18);
+    const { el } = q.d;
+    el.style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`;
+    el.line.setAttribute('x1', q.x.toFixed(1)); el.line.setAttribute('y1', q.y.toFixed(1));
+    el.line.setAttribute('x2', bx.toFixed(1)); el.line.setAttribute('y2', by.toFixed(1));
+    el.dot.setAttribute('cx', q.x.toFixed(1)); el.dot.setAttribute('cy', q.y.toFixed(1));
+  }
 }
 function setTitle(i) {
   const t = chapterTitle(i);
@@ -948,8 +1010,10 @@ function useModel(m) {
   ground.position.y = m.groundY;
   clearHover();
   camT.ok = false; lookCur.ok = false;
-  applyStory(m.story || null, !!m.isHome);
+  // the ARC 40M reads the page's own chapter text (Moosa's wording); a dropped model may bring its story
+  applyStory(m.isHome ? 'page' : (m.story || null), !!m.isHome);
   applyGauge(m);
+  applyDecisions(m);
   applyDetail(m);
   setTitle(Math.max(0, activeStep));
   stage.classList.remove('waiting');
@@ -965,11 +1029,12 @@ stage.classList.add('waiting');
 // per chapter: explode, x-ray, section, detail close-up, travel (springs working), stand upright,
 // hide the probe set, which cut, camera azimuth°, elevation°, distance. The camera always aims at the
 // middle of the visible parts.
+// Chapters: assembled, how it works, design decisions (exploded), inside the wheel (cut and close-up), workbench
+const DETAIL = 3;
 const K = [
   { e: 0, w: 0, s: 0, dt: 0, tv: 0, st: 1, hp: 0, cut: 'main', az: 38, el: 18, d: 325 },
   { e: 0, w: 0, s: 1, dt: 0, tv: 1, st: 0, hp: 0, cut: 'travel', az: 66, el: 14, d: 320 },
   { e: 1, w: 0, s: 0, dt: 0, tv: 0, st: 0, hp: 1, cut: 'travel', az: -50, el: 28, d: 560 },
-  { e: 0, w: 0, s: 1, dt: 0, tv: 0, st: 0, hp: 0, cut: 'main', az: 66, el: 14, d: 320 },
   { e: 0, w: 0, s: 1, dt: 1, tv: 0, st: 0, hp: 0, cut: 'main', az: 84, el: 6, d: 320 },
   { e: 0.45, w: 0, s: 0, dt: 0, tv: 0, st: 0, hp: 0, cut: 'bench', az: 36, el: 26, d: 490 },
 ];
@@ -977,8 +1042,8 @@ const K = [
 const WIN = [
   { st: [0.05, 0.45], s: [0.45, 0.85], tv: [0.6, 1] },
   { tv: [0, 0.3], s: [0, 0.35], hp: [0.25, 0.35], e: [0.3, 0.95] },
-  { e: [0.02, 0.5], s: [0.5, 0.95], hp: [0.92, 1] },
-  { dt: [0.1, 0.85] },
+  // exploded to inside the wheel: the parts close up and the camera turns, then the cut opens, then it moves in
+  { e: [0.02, 0.42], hp: [0.4, 0.5], s: [0.36, 0.72], dt: [0.5, 1], az: [0.06, 0.66], el: [0.06, 0.66], d: [0.06, 0.66] },
   { dt: [0, 0.45], s: [0.1, 0.5], e: [0.35, 0.9] },
 ];
 const user = { e: 0.45, w: 0, s: 0, dt: 0, tv: 0, st: 0, hp: 0 };
@@ -986,12 +1051,13 @@ function stepH() { return steps[0].offsetHeight || innerHeight; }
 function progress() { return clamp(-story.getBoundingClientRect().top / stepH(), 0, K.length - 1); }
 function desired(p) {
   const i = Math.min(Math.floor(p), K.length - 2), f = p - i;
-  // the section chapter looks at the cut face, so it mirrors when the model keeps the other side
+  // the wheel chapter looks at the cut face, so it mirrors when the model keeps the other side
   // a model can set its own camera per chapter (scene extras story.cams: {"1": {"az": -18}})
   const kf = j => {
     const o = { ...K[j] };
-    if ((j === 3 || j === 4) && model && model.clipSign > 0) o.az = -o.az;
-    const c = model && model.story && model.story.cams && model.story.cams[j];
+    if (j === DETAIL && model && model.clipSign > 0) o.az = -o.az;
+    const st = model && model.story;
+    const c = st && st.cams && st.cams[OLD6(st) ? oldIdx(j) : j];
     if (c) for (const key of ['az', 'el', 'd']) if (typeof c[key] === 'number') o[key] = c[key];
     return o;
   };
@@ -1380,6 +1446,10 @@ function frame(now) {
 
   renderer.render(scene, camera);
   if (G.on && model.surface) placeGauge();
+  // design decisions: the numbers show once the parts are fully out (the probe set is hidden only in that chapter)
+  const dmo = dMarks.length ? clamp((cur.e - 0.85) / 0.12) * clamp((cur.hp - 0.5) / 0.4) : 0;
+  dmarksEl.style.opacity = dmo.toFixed(3);
+  if (dmo > 0) placeDecisions();
 
   // detail markers, pinned to the cut face
   const mo = model.detail ? clamp((cur.dt - 0.6) / 0.35) : 0;
