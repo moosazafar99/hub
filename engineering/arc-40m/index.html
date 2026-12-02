@@ -162,12 +162,13 @@ tr.here td:first-child{color:var(--accent)}
 footer a{text-decoration:none}
 footer{padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
-/* phones and tablets: each chapter snaps into place, and a fast swipe stops at the next one.
-   The guide below is one tall snap area, so it scrolls freely; the footer closes the page. */
+/* phones and tablets: each chapter snaps into place, and a fast swipe stops at the next one;
+   the footer closes the page. Computers get the same chapter-by-chapter feel from the
+   settle script at the end of the page (a mouse wheel has no momentum, so CSS mandatory
+   snapping would pull every short scroll back to the same chapter). */
 @media (max-width:899px), (hover:none) and (pointer:coarse){
   html{scroll-snap-type:y mandatory}
   .step{scroll-snap-align:start;scroll-snap-stop:always}
-  .guide{scroll-snap-align:start}
   footer{scroll-snap-align:end}
 }
 @media (max-width:899px){
@@ -1286,6 +1287,59 @@ if (q && /^\/?[\w\-./]+\.(glb|json|bin)$/.test(q) && !q.includes('..')) {
     .catch(e => { status.textContent = `Couldn't load the model (${e.message}).`; failed(`the model (${e.message})`); });
 } else failed('the model: no model is set for this page');
 }
+
+/* ---------- computers: settle on the next chapter after the wheel, trackpad or keys stop ----------
+   Phones snap with CSS. Here the visitor's own scrolling is never blocked or slowed (no
+   preventDefault, no wheel capture); once it comes to rest between two chapters, the page
+   glides to the next chapter in the direction they were going, which is what a phone flick
+   does. Scrolling again mid-glide takes over at once and counts from the chapter the glide
+   was heading to. Tiny nudges settle back. Reduced motion jumps instead of gliding. */
+(() => {
+  const desktop = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
+  const NUDGE = 24, IDLE = 140;
+  const KEYS = { PageDown: 1, PageUp: -1, ArrowDown: 1, ArrowUp: -1, ' ': 1, End: 1, Home: -1 };
+  let rest = scrollY, timer = 0, lastDir = 0, anim = null;
+  const points = () => {
+    const tops = [...document.querySelectorAll('.step')].map(s => Math.round(s.getBoundingClientRect().top + scrollY));
+    tops.push(Math.max(0, document.documentElement.scrollHeight - innerHeight));
+    return [...new Set(tops)].sort((p, q) => p - q);
+  };
+  const takeOver = dir => {
+    if (dir) lastDir = dir;
+    if (anim) { cancelAnimationFrame(anim.raf); rest = anim.to; anim = null; }
+  };
+  const glide = to => {
+    if (reduce.matches) { scrollTo(0, to); rest = to; return; }
+    const from = scrollY, dist = to - from, dur = Math.min(650, Math.max(320, 280 + Math.abs(dist) * 0.25)), t0 = performance.now();
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur);
+      scrollTo(0, Math.round(from + dist * ease(t)));
+      if (t < 1) anim.raf = requestAnimationFrame(step);
+      else { rest = to; anim = null; }
+    };
+    anim = { to, raf: requestAnimationFrame(step) };
+  };
+  const onRest = () => {
+    timer = 0;
+    if (anim || !desktop.matches) { if (!anim) rest = scrollY; return; }
+    const y = scrollY, pts = points();
+    if (pts.some(t => Math.abs(t - y) < 2)) { rest = y; return; }
+    // the wheel or key direction is the visitor's intent; position change is the fallback (scrollbar drags)
+    const moved = y - rest, dir = lastDir || Math.sign(moved);
+    lastDir = 0;
+    const target = Math.abs(moved) < NUDGE
+      ? pts.reduce((p, t) => Math.abs(t - y) < Math.abs(p - y) ? t : p, pts[0])
+      : dir > 0 ? pts.find(t => t > y) : [...pts].reverse().find(t => t < y);
+    if (target === undefined) { rest = y; return; }
+    glide(target);
+  };
+  addEventListener('wheel', e => { if (!e.ctrlKey && e.deltaY) takeOver(Math.sign(e.deltaY)); }, { passive: true });
+  addEventListener('keydown', e => { if (e.key in KEYS && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) takeOver(KEYS[e.key]); });
+  addEventListener('pointerdown', () => takeOver(0), { passive: true });
+  addEventListener('scroll', () => { if (anim) return; clearTimeout(timer); timer = setTimeout(onRest, IDLE); }, { passive: true });
+  addEventListener('resize', () => { takeOver(0); rest = scrollY; }, { passive: true });
+})();
 </script>
 </body>
 </html>
