@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>HVAC ESP Calculator — Moosa Zafar</title>
+<meta name="description" content="HVAC ESP Calculator by Moosa Zafar: a Python desktop tool that calculates external static pressure losses across duct systems from ASHRAE fitting data.">
+<link rel="canonical" href="https://moosazafar.com/engineering/esp-calculator/">
+<meta name="theme-color" content="#050504" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2efe8" media="(prefers-color-scheme: light)">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Moosa Zafar">
+<meta property="og:url" content="https://moosazafar.com/engineering/esp-calculator/">
+<meta property="og:title" content="HVAC ESP Calculator — Moosa Zafar">
+<meta property="og:description" content="A desktop tool that totals external static pressure across a duct run, fitting by fitting.">
+<meta property="og:image" content="https://moosazafar.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://moosazafar.com/og.png">
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;1,300;1,400&family=Syne:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=1.5.0">
+
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.className += ' js loading';
+    setTimeout(function () {
+      if (!window.__siteReady) {
+        d.classList.remove('loading', 'done');
+        d.classList.add('failsafe');
+      }
+    }, 2500);
+  })();
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<div id="grain" aria-hidden="true"></div>
+<div id="cdot" aria-hidden="true"></div><div id="cring" aria-hidden="true"></div>
+<div class="cm tl" aria-hidden="true"></div><div class="cm tr" aria-hidden="true"></div>
+<div class="cm bl" aria-hidden="true"></div><div class="cm br" aria-hidden="true"></div>
+
+<div id="pre" aria-hidden="true">
+  <p class="plbl">Loading</p>
+  <div id="pbarw"><div id="pbar"></div></div>
+</div>
+
+<div id="page">
+
+  <nav aria-label="Primary">
+    <div class="nleft">
+      <a href="/" class="nlogo">Moosa Zafar</a>
+      <span class="nsep" aria-hidden="true">/</span>
+      <a href="/engineering/" class="nsec">Engineering</a>
+    </div>
+    <ul class="nr">
+      <li><a href="https://www.linkedin.com/in/mmoosazafar" class="nlink" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+      <li><a href="/Moosa-Zafar-Resume.pdf" class="nlink">CV ↓</a></li>
+    </ul>
+  </nav>
+
+  <main id="main">
+    <header class="ph">
+      <div class="ph-top">
+        <p class="ph-eyebrow">Project 02 of 03</p>
+        <p class="ph-eyebrow">2025</p>
+      </div>
+      <h1 class="ph-title ph-title-proj">
+        <span class="pht-row"><span class="pht-span">HVAC ESP Calculator</span></span>
+      </h1>
+      <div class="ph-line" id="phline" aria-hidden="true"></div>
+      <p class="ph-desc">A desktop tool that totals external static pressure across a duct run, fitting by fitting.</p>
+    </header>
+
+    <div class="projects">
+
+      <article class="proj has-shot" data-shot="/images/esp-calculator.webp?v=2" data-shot-w="2000" data-shot-h="1290"
+               data-shot-alt="The calculator window: a four-component duct run listed on the left with the pressure drop of each, a tree of fitting types in the middle with a parallel blade damper selected, its dimensions in the component editor, and the calculated velocity, loss coefficient and pressure drop on the right. Total 20.8 pascals, 23.9 with the safety factor."
+               data-shot-cap="HVAC Static Pressure Calculator, version 5">
+        <p class="proj-num">02</p>
+        <div class="proj-body">
+          <h2 class="proj-title visually-hidden-dup">HVAC ESP Calculator</h2>
+          <p class="proj-desc">
+            A Python/Tkinter desktop application that calculates external static pressure
+            losses across multi-section duct systems — automating fitting-loss lookups,
+            velocity checks and total system ESP, and replacing the manual spreadsheet
+            workflow I was using daily.
+          </p>
+          <p class="proj-desc">
+            Each fitting is picked from a tree of ASHRAE fitting types, so every loss
+            coefficient traces back to a published fitting number. The run exports to
+            Excel with the job and checker fields filled in. Packaged as a standalone
+            executable and handed to colleagues.
+          </p>
+          <p class="proj-open">
+            <button type="button" class="shot-btn">View the calculator <span aria-hidden="true">↗</span></button>
+          </p>
+          <ul class="proj-tags">
+            <li class="tag">Python</li>
+            <li class="tag">Tkinter</li>
+            <li class="tag">ASHRAE fittings</li>
+            <li class="tag">HVAC</li>
+          </ul>
+        </div>
+        <div class="proj-right">
+          <p class="proj-year">2025</p>
+          <p class="proj-role">Independent</p>
+        </div>
+      </article>
+
+    </div>
+
+    <nav class="projnav" aria-label="More projects">
+      <a class="pn-prev" href="/engineering/arc-40m/" rel="prev"><span class="pn-lbl">← Previous project</span><span class="pn-ttl">ARC 40M Probe Holder</span></a>
+      <a class="pn-next" href="/engineering/bridge-data-tools/" rel="next"><span class="pn-lbl">Next project →</span><span class="pn-ttl">Bridge Inspection Data Tools</span></a>
+    </nav>
+
+    <div class="tkr" aria-hidden="true">
+      <div class="tkri" id="tkri"
+           data-items="Engineering|MEP &amp; HVAC|Tools &amp; hardware|Prototyping|Edmonton AB"></div>
+    </div>
+  </main>
+
+  <footer>
+    <p>© <span id="yr">2026</span> Moosa Zafar</p>
+    <p>
+      <a href="/">moosazafar.com</a>
+      &nbsp;·&nbsp;
+      <a href="https://www.linkedin.com/in/mmoosazafar" target="_blank" rel="noopener">LinkedIn</a>
+      &nbsp;·&nbsp;
+      <a href="/Moosa-Zafar-Resume.pdf">Resume</a>
+    </p>
+  </footer>
+</div>
+
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+<script src="/assets/site.js?v=1.5.0" defer></script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Engineering — Moosa Zafar</title>
-<meta name="description" content="Engineering projects by Moosa Zafar: an HVAC external static pressure calculator and Excel VBA tools for bridge inspection data.">
+<meta name="description" content="Engineering projects by Moosa Zafar: the ARC 40M magnetic probe holder in interactive 3D, an HVAC external static pressure calculator, and Excel VBA tools for bridge inspection data.">
 <link rel="canonical" href="https://moosazafar.com/engineering/">
 <meta name="theme-color" content="#050504" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f2efe8" media="(prefers-color-scheme: light)">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Moosa Zafar">
 <meta property="og:url" content="https://moosazafar.com/engineering/">
 <meta property="og:title" content="Engineering — Moosa Zafar">
-<meta property="og:description" content="Design tools and HVAC calculations.">
+<meta property="og:description" content="A probe holder in 3D, HVAC calculations and inspection data tools.">
 <meta property="og:image" content="https://moosazafar.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://moosazafar.com/og.png">
@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;1,300;1,400&family=Syne:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=1.4.3">
+<link rel="stylesheet" href="/assets/site.css?v=1.5.0">
 
 <script>
   (function () {
@@ -71,8 +71,8 @@
   <main id="main">
     <header class="ph">
       <div class="ph-top">
-        <p class="ph-eyebrow">Tools · Calculations · Data</p>
-        <p class="ph-eyebrow">2 projects</p>
+        <p class="ph-eyebrow">Tools · Hardware · Systems</p>
+        <p class="ph-eyebrow">3 projects</p>
       </div>
       <h1 class="ph-title">
         <span class="pht-row"><span class="pht-span">Engineering</span></span>
@@ -86,27 +86,37 @@
 
     <div class="projects">
 
-      <article class="proj has-shot" data-shot="/images/esp-calculator.webp?v=2" data-shot-w="2000" data-shot-h="1290"
-               data-shot-alt="The calculator window: a four-component duct run listed on the left with the pressure drop of each, a tree of fitting types in the middle with a parallel blade damper selected, its dimensions in the component editor, and the calculated velocity, loss coefficient and pressure drop on the right. Total 20.8 pascals, 23.9 with the safety factor."
-               data-shot-cap="HVAC Static Pressure Calculator, version 5">
+      <article class="proj">
         <p class="proj-num">01</p>
         <div class="proj-body">
-          <h2 class="proj-title">HVAC ESP Calculator</h2>
+          <a class="proj-thumb" href="/engineering/arc-40m/" tabindex="-1" aria-hidden="true"><img src="/images/arc-40m.webp" alt="" width="1200" height="750" loading="lazy" decoding="async"></a>
+          <h2 class="proj-title"><a class="proj-link" href="/engineering/arc-40m/">ARC 40M Probe Holder</a></h2>
           <p class="proj-desc">
-            A Python/Tkinter desktop application that calculates external static pressure
-            losses across multi-section duct systems — automating fitting-loss lookups,
-            velocity checks and total system ESP, and replacing the manual spreadsheet
-            workflow I was using daily.
+            A spring-loaded magnetic holder for hands-free ultrasonic pipe scanning, from 2&Prime; NPS to flat plate. Reverse-engineered from a damaged unit, then prototyped and improved; all CAD by me. Take it apart in interactive 3D: how it works, exploded, in section.
           </p>
+          <p class="proj-cta"><a class="shot-btn proj-go" href="/engineering/arc-40m/">Open the 3D model <span aria-hidden="true">→</span></a></p>
+          <ul class="proj-tags">
+            <li class="tag">Mechanical design</li>
+            <li class="tag">SolidWorks</li>
+            <li class="tag">3D printing</li>
+            <li class="tag">NDT</li>
+          </ul>
+        </div>
+        <div class="proj-right">
+          <p class="proj-year">2026</p>
+          <p class="proj-role">Independent</p>
+        </div>
+      </article>
+
+      <article class="proj">
+        <p class="proj-num">02</p>
+        <div class="proj-body">
+          <a class="proj-thumb" href="/engineering/esp-calculator/" tabindex="-1" aria-hidden="true"><img src="/images/esp-calculator.webp?v=2" alt="" width="2000" height="1290" loading="lazy" decoding="async"></a>
+          <h2 class="proj-title"><a class="proj-link" href="/engineering/esp-calculator/">HVAC ESP Calculator</a></h2>
           <p class="proj-desc">
-            Each fitting is picked from a tree of ASHRAE fitting types, so every loss
-            coefficient traces back to a published fitting number. The run exports to
-            Excel with the job and checker fields filled in. Packaged as a standalone
-            executable and handed to colleagues.
+            A Python/Tkinter desktop application that calculates external static pressure losses across multi-section duct systems, replacing the manual spreadsheet workflow I was using daily.
           </p>
-          <p class="proj-open">
-            <button type="button" class="shot-btn">View the calculator <span aria-hidden="true">↗</span></button>
-          </p>
+          <p class="proj-cta"><a class="shot-btn proj-go" href="/engineering/esp-calculator/">Open project <span aria-hidden="true">→</span></a></p>
           <ul class="proj-tags">
             <li class="tag">Python</li>
             <li class="tag">Tkinter</li>
@@ -121,21 +131,13 @@
       </article>
 
       <article class="proj">
-        <p class="proj-num">02</p>
+        <p class="proj-num">03</p>
         <div class="proj-body">
-          <h2 class="proj-title">Bridge Inspection Data Tools</h2>
+          <h2 class="proj-title"><a class="proj-link" href="/engineering/bridge-data-tools/">Bridge Inspection Data Tools</a></h2>
           <p class="proj-desc">
-            A set of Excel tools, built with UserForms and VBA, for capturing bridge
-            and sign-structure inspection measurements in the field and turning them
-            into reports and inventories without retyping. Used across an inspection
-            program of 350+ overhead sign structures.
+            Excel tools, built with UserForms and VBA, that turn field measurements into reports and inventories without retyping. Used across an inspection program of 350+ overhead sign structures.
           </p>
-          <p class="proj-desc">
-            Later reworked the measurement tool for a multi-year bridge inspection so
-            that it keeps earlier years' readings, recalls each measurement location
-            correctly, and cannot silently drop data — then handed it to a second
-            user to stress-test before it was relied on.
-          </p>
+          <p class="proj-cta"><a class="shot-btn proj-go" href="/engineering/bridge-data-tools/">Open project <span aria-hidden="true">→</span></a></p>
           <ul class="proj-tags">
             <li class="tag">Excel VBA</li>
             <li class="tag">UserForms</li>
@@ -153,7 +155,7 @@
 
     <div class="tkr" aria-hidden="true">
       <div class="tkri" id="tkri"
-           data-items="Engineering|MEP &amp; HVAC|Tools &amp; calculations|Prototyping|Edmonton AB"></div>
+           data-items="Engineering|MEP &amp; HVAC|Tools &amp; hardware|Prototyping|Edmonton AB"></div>
     </div>
   </main>
 
@@ -170,6 +172,6 @@
 </div>
 
 <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
-<script src="/assets/site.js?v=1.4.3" defer></script>
+<script src="/assets/site.js?v=1.5.0" defer></script>
 </body>
 </html>

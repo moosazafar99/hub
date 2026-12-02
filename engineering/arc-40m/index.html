@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ARC 40M Probe Holder — Moosa Zafar</title>
+<meta name="lab-model" content="model.bin">
+<link rel="canonical" href="https://moosazafar.com/engineering/arc-40m/">
+<meta name="theme-color" content="#050504" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2efe8" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Moosa Zafar">
+<meta property="og:url" content="https://moosazafar.com/engineering/arc-40m/">
+<meta property="og:title" content="ARC 40M Probe Holder — Moosa Zafar">
+<meta property="og:description" content="A magnetic probe holder for ultrasonic pipe scanning, in interactive 3D: how it works, exploded, in section.">
+<meta property="og:image" content="https://moosazafar.com/engineering/arc-40m/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://moosazafar.com/engineering/arc-40m/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="The ARC 40M magnetic probe holder taken apart on scroll: how the springs carry the wedge, an exploded view, a section and a close-up of the wheel fits, in three.js.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;1,400&family=Syne:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering lab page that sits beside moosazafar.com
+   IDEA a CAD viewport you operate by scrolling: assembly, explode, wireframe, section, then hands-on
+   PICTURE the probe-holder assembly in WebGL, full-bleed and sticky, with callouts pinned to parts
+   COLOUR the site's own: near-black ground, cream ink, brass accent for cut faces and the active chapter
+   TYPE Cormorant (display) + Syne (text), as on the rest of the site
+   LAYOUT laptop: model fills the screen, chapter card on the left, chapter rail on the right; phone: model above, card along the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#f2efe8,#050504);--ink:light-dark(#0c0b09,#ede8df);--muted:light-dark(#57544e,#a39c8e);--line:light-dark(#d5d0c6,#2e2b25);--accent:light-dark(#7d5f2e,#c9a96e);--panel:light-dark(rgba(242,239,232,.92),rgba(8,8,7,.86));--code:light-dark(#e6e1d6,#14130f);--serif:'Cormorant',Georgia,'Times New Roman',serif;--sans:'Syne',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;--gut:max(5vw,16px,env(safe-area-inset-left,0px))}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+code,pre{font-family:var(--mono);font-size:13.5px}
+code{background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--code);padding:12px 14px;margin:10px 0 0;overflow-x:auto;line-height:1.5;border-radius:4px}
+pre code{background:none;padding:0}
+
+.story{position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;--g:0}
+.stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;background-position:center;opacity:var(--g);pointer-events:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.stage.hovering canvas{cursor:pointer}
+/* no tap flash on phones: the picked part's highlight and card are the feedback */
+.stage,.stage *{-webkit-tap-highlight-color:transparent}
+.stage canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage.live canvas{cursor:grab}
+.stage.live canvas:active{cursor:grabbing}
+.head{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 22px);left:var(--gut);right:var(--gut);display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
+.head a{pointer-events:auto}
+.crumb{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.crumb a{text-decoration:none}
+.crumb a:hover{color:var(--ink)}
+h1{font:400 clamp(34px,4.4vw,52px)/1.02 var(--serif);letter-spacing:-.02em;margin:0}
+.sub{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:30em}
+.rail{list-style:none;margin:0;padding:0;display:grid;gap:4px;pointer-events:auto;text-align:right}
+.rail button{all:unset;cursor:pointer;font-size:13px;color:var(--muted);padding:4px 0 4px 18px;position:relative;line-height:1.3}
+.rail button::after{content:"";position:absolute;right:-14px;top:50%;width:8px;height:1px;background:currentColor}
+.rail button:hover{color:var(--ink)}
+.rail button[aria-current=step]{color:var(--accent)}
+.rail button[aria-current=step]::after{width:14px;right:-20px}
+.info{position:absolute;left:0;top:0;z-index:4;width:max-content;max-width:290px;background:var(--panel);border:1px solid var(--line);padding:10px 12px 11px;pointer-events:none;opacity:0;transition:opacity .12s}
+.info.on{opacity:1}
+.info b{display:block;font:500 15px/1.25 var(--sans)}
+.info p{margin:5px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
+.info p.sz{color:var(--accent);font-variant-numeric:tabular-nums}
+.hint{margin:10px 0 0;font-size:13px;color:var(--accent)}
+.panel .readout{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:15px;font-weight:500;color:var(--accent);font-variant-numeric:tabular-nums}
+.marks{position:absolute;inset:0;pointer-events:none;z-index:3}
+.marks svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.marks line{stroke:var(--accent);stroke-width:1.5}
+.marks circle{fill:var(--accent);stroke:var(--bg);stroke-width:2}
+.mk{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--accent);color:var(--bg);font:600 13px/24px var(--sans);text-align:center;box-shadow:0 0 0 3px color-mix(in srgb,var(--bg) 75%,transparent)}
+.mk.on{outline:2px solid var(--ink);outline-offset:2px}
+.fits{margin:12px 0 0;padding:0;list-style:none;counter-reset:f;display:grid;gap:8px}
+.fits li{counter-increment:f;display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:14px;line-height:1.45}
+.fits li::before{content:counter(f);width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--bg);font:600 12px/20px var(--sans);text-align:center;margin-top:1px}
+.fits b{font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:12px 0 0;font-size:13px}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend i{width:13px;height:13px;border-radius:3px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent)}
+.zoom{position:absolute;z-index:4;right:var(--gut);bottom:calc(28px + env(safe-area-inset-bottom,0px));display:grid;gap:6px;pointer-events:auto}
+.zoom button{all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-content:center;background:var(--panel);border:1px solid var(--line);font:500 18px/1 var(--sans);color:var(--ink)}
+.zoom button:hover{border-color:var(--ink)}
+.zoom button:active{background:var(--ink);color:var(--bg)}
+.zoom button:focus-visible{outline:2px solid var(--accent)}
+.zoom button[data-z=fit]{font-size:12px}
+h1{transition:opacity .2s}
+.nogl-msg{display:none;position:absolute;inset:0;place-content:center;text-align:center;padding:0 var(--gut);color:var(--muted)}
+.stage.nogl .nogl-msg{display:grid}
+.wait-msg{display:none;position:absolute;inset:0;place-content:center;color:var(--muted);font-size:14px}
+.stage.waiting .wait-msg{display:grid}
+
+.steps{position:relative;margin-top:-100svh;pointer-events:none;z-index:2}
+.step{height:100svh;display:flex;align-items:center;padding:170px var(--gut) 20px}
+.stage.later .sub{display:none}
+.panel{pointer-events:auto;width:min(400px,100%);background:var(--panel);border:1px solid var(--line);padding:22px 24px 24px}
+.panel h2{font:500 30px/1.08 var(--serif);letter-spacing:-.01em;margin:0 0 10px}
+.panel p{margin:0 0 10px;font-size:15px}
+.panel p:last-child{margin-bottom:0}
+.panel .note{color:var(--muted);font-size:13.5px}
+.k{color:var(--accent)}
+
+.ctl{display:grid;gap:12px;margin-top:14px}
+.ctl label{display:flex;justify-content:space-between;font-size:14px}
+.ctl output{color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:2px 0 0;accent-color:var(--accent);height:28px}
+.seg{display:flex;gap:0;border:1px solid var(--line);width:max-content}
+.seg button,.btn{all:unset;cursor:pointer;font-size:14px;padding:9px 14px;line-height:1}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--accent)}
+.drop{border:1px dashed var(--muted);padding:12px 14px;display:grid;gap:8px}
+.drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.drop p{margin:0;font-size:13.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--ink);padding:9px 14px}
+.btn:hover{background:var(--ink);color:var(--bg)}
+#status{color:var(--muted);min-height:1.2em}
+
+.band{padding:clamp(48px,7vw,96px) var(--gut)}
+.wrap{max-width:1180px;margin:0 auto}
+.guide h2{font:400 clamp(32px,4vw,46px)/1.05 var(--serif);letter-spacing:-.02em;margin:0 0 14px;max-width:22em}
+.guide h3{font:500 26px/1.1 var(--serif);margin:0 0 10px}
+.lead{font-size:17px;max-width:40em;margin:0 0 36px;color:var(--muted)}
+.lead b{color:var(--ink);font-weight:500}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);margin-bottom:64px}
+.st{padding:16px 18px 0 0;position:relative}
+.st+.st{padding-left:18px;border-left:1px solid var(--line)}
+.st .tool{font:500 22px/1.1 var(--serif);margin:0 0 2px}
+.st .fmt{font-size:13px;color:var(--accent);margin:0 0 10px}
+.st p{font-size:14.5px;margin:0 0 8px}
+.st pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;margin:0 0 10px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-bottom:64px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:13px;padding:0 12px 8px 0;border-bottom:1px solid var(--ink)}
+td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:500}
+tr.here td:first-child{color:var(--accent)}
+.side p,.side li{font-size:15px}
+.side ul{padding-left:18px;margin:0}
+.side li{margin-bottom:8px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line);margin:18px 0 8px}
+.facts div{padding:12px 12px 0 0}
+.facts b{display:block;font:400 34px/1 var(--serif);white-space:nowrap}
+.facts span{font-size:13px;color:var(--muted)}
+.src{columns:2;column-gap:40px;font-size:14px;padding-left:18px}
+.src li{margin-bottom:6px;break-inside:avoid}
+.projnav{display:flex;justify-content:space-between;gap:16px;padding:28px var(--gut);border-top:1px solid var(--line)}
+.projnav a{display:grid;gap:4px;text-decoration:none;max-width:48%}
+.projnav .pn-next{text-align:right;margin-left:auto}
+.pn-lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pn-ttl{font:italic 400 clamp(20px,3vw,28px)/1.15 var(--serif);color:var(--ink)}
+.projnav a:hover .pn-ttl,.projnav a:focus-visible .pn-ttl{color:var(--accent)}
+footer a{text-decoration:none}
+footer{padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* phones and tablets: each chapter snaps into place, and a fast swipe stops at the next one.
+   The guide below is one tall snap area, so it scrolls freely; the footer closes the page. */
+@media (max-width:899px), (hover:none) and (pointer:coarse){
+  html{scroll-snap-type:y mandatory}
+  .step{scroll-snap-align:start;scroll-snap-stop:always}
+  .guide{scroll-snap-align:start}
+  footer{scroll-snap-align:end}
+}
+@media (max-width:899px){
+  .rail{display:flex;gap:6px}
+  .rail button{font-size:0;width:18px;height:18px;padding:0}
+  .rail button::after{right:auto;left:3px;width:12px;height:2px}
+  .rail button[aria-current=step]::after{width:12px;left:3px;right:auto;background:var(--accent)}
+  .step{align-items:flex-end;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .panel{width:100%;max-width:560px;padding:14px 16px 16px}
+  .panel h2{font-size:24px;margin-bottom:6px}
+  .panel p{font-size:14px;margin-bottom:6px}
+  .panel .note{display:none}
+  .fits{gap:5px;margin-top:8px}
+  .detail>p{display:none}
+  .zoom{bottom:auto;top:50%;transform:translateY(-50%)}
+  .zoom button{width:36px;height:36px}
+  .legend{gap:4px 10px;margin-top:8px;font-size:12px}
+  .fits li{font-size:13px}
+  .drop{border:0;padding:0}
+  .drop>p:first-child{display:none}
+  .ctl{gap:8px;margin-top:8px}
+  .pipe{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .st:nth-child(3){padding-left:0;border-left:0}
+  .cols{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:599px){
+  .sub{font-size:13px;line-height:1.45;margin-top:6px}
+  .info{max-width:230px}
+  .pipe{grid-template-columns:minmax(0,1fr)}
+  .st,.st+.st{padding:14px 0 6px;border-left:0;border-bottom:1px solid var(--line)}
+  .src{columns:1}
+  .facts b{font-size:28px}
+  table{font-size:13.5px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}
+  .stack td{border:0;padding:2px 0;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px}
+  .stack td::before{content:attr(data-l);color:var(--muted);font-size:12.5px;font-weight:400}
+  .stack td:first-child{font-size:15px}
+  .stack td:first-child::before{content:none}
+  .stack td:first-child{display:block}
+}
+@media (pointer:coarse){
+  .zoom{display:none}
+}
+@media (max-height:700px) and (max-width:599px){
+  .sub{display:none}
+}
+@media (max-height:640px) and (max-width:899px){
+  .panel p:not(:first-of-type){display:none}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+
+<div class="story" id="story">
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="3D model of a magnetic probe-holder assembly"></canvas>
+    <div class="marks" id="marks" aria-hidden="true"></div>
+    <div class="zoom" role="group" aria-label="Zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Reset zoom">Fit</button></div>
+    <div class="info" id="info" role="status" aria-live="polite"><b></b><p class="tx"></p><p class="sz"></p></div>
+    <div class="head">
+      <div>
+        <p class="crumb"><a href="/">Moosa Zafar</a> / <a href="/engineering/">Engineering</a> / ARC 40M</p>
+        <h1 id="title">ARC 40M probe holder</h1>
+        <p class="sub">Reverse-engineered from a damaged unit, then prototyped and improved: structure, assembly and wheels redesigned from scratch in SolidWorks and tested in the field. All CAD by Moosa Zafar.</p>
+        <p class="hint" id="hint">Hover any part to see what it is.</p>
+      </div>
+      <ol class="rail" id="rail" aria-label="Chapters">
+        <li><button type="button" data-i="0">Assembled</button></li>
+        <li><button type="button" data-i="1">How it works</button></li>
+        <li><button type="button" data-i="2">Exploded</button></li>
+        <li><button type="button" data-i="3">Section</button></li>
+        <li><button type="button" data-i="4" id="rail-detail">Wheel</button></li>
+        <li><button type="button" data-i="5">Workbench</button></li>
+      </ol>
+    </div>
+    <div class="wait-msg"><p>Loading the model…</p></div>
+    <div class="nogl-msg"><p>This view needs WebGL, which is switched off in this browser.<br>The steps below still describe each chapter.</p></div>
+  </div>
+
+  <div class="steps">
+    <section class="step"><div class="panel">
+      <h2>Two arms, four halves, eleven screws</h2>
+      <p>Each printed arm is split into a front and back half, and the two arms meet at a slotted hinge. A scanner linker rides an M2 rail in each arm, pushed by a spring. The wheels are magnetic washers on MR105ZZ bearings, held together by polycarbonate (PC) end blocks with TPU washers, on an M5×35 binding post.</p>
+      <p class="note">Countersunk M3 screws close the halves into heat-set inserts; knurled thumb screws set the hinge and the side clamps.</p>
+    </div></section>
+
+    <section class="step"><div class="panel">
+      <h2>The springs keep the wedge on the surface</h2>
+      <p>The wedge hangs between the two scanner linkers. On a pipe the crown rises between the wheels and pushes the wedge up; the linkers slide up the M2 rails and compress the springs, so the wedge stays pressed on while the magnetic wheels hold the frame. Here the surface goes from flat plate to a 6″ pipe.</p>
+      <p class="note">Cut at the joint between the front and back halves, through the linkers' noses where they plug into the wedge's side sockets. The wedge is a generic flat one; a wedge for pipe would be contoured to its diameter.</p>
+      <p class="readout" id="readout" aria-live="off" hidden></p>
+    </div></section>
+
+    <section class="step"><div class="panel">
+      <h2>Screws first, then the halves, then the wheels</h2>
+      <p>The thumb and countersunk screws back out along their holes, the halves split front and back, the arms part at the hinge, and each wheel slides clear and fans out along its axle.</p>
+      <pre><code>k = ease((p - start) / (end - start))
+part.position = base + dir * k</code></pre>
+    </div></section>
+
+    <section class="step"><div class="panel">
+      <h2>A section through the wheel axles</h2>
+      <p>The cut sweeps past the side thumb screws and the countersunk joints, then stops on the axle of each wheel. Every part is hatched in its own colour; the TPU rings are orange-red.</p>
+      <p class="note">Cut faces are drawn with the stencil buffer on the cutting plane, so the cut can move every frame without a boolean.</p>
+    </div></section>
+
+    <section class="step"><div class="panel detail">
+      <h2>Clamped races, floating magnets</h2>
+      <p>The binding post clamps one path: end block, bearing inner races, TPU ring, arm. The magnets sit outside that path, so they spin on the outer races with no side load. The lower half of the wheel mirrors this one.</p>
+      <ul class="legend" id="legend"></ul>
+      <ol class="fits" id="fits"></ol>
+    </div></section>
+
+    <section class="step" id="bench"><div class="panel">
+      <h2>Take it apart yourself</h2>
+      <p>Drag the model to turn it.</p>
+      <div class="ctl">
+        <div><label for="ex">Explode <output id="exo" for="ex">45%</output></label><input type="range" id="ex" min="0" max="100" value="45"></div>
+        <div><label for="sc">Section <output id="sco" for="sc">0%</output></label><input type="range" id="sc" min="0" max="100" value="0"></div>
+        <div class="seg" role="group" aria-label="View style"><button type="button" data-w="0" aria-pressed="true">Shaded</button><button type="button" data-w="1" aria-pressed="false">X-ray</button></div>
+        <div class="drop" id="drop">
+          <p>Drop a <b>.glb</b> anywhere on the page to explode another assembly, one part per object.</p>
+          <div class="row">
+            <label class="btn" for="file">Choose a .glb</label>
+            <input type="file" id="file" accept=".glb,model/gltf-binary" hidden>
+            <button type="button" class="btn" id="reset" hidden>Back to the ARC 40M</button>
+          </div>
+          <p id="status" role="status"></p>
+        </div>
+      </div>
+    </div></section>
+  </div>
+</div>
+
+<nav class="projnav" aria-label="More projects">
+  <a class="pn-prev" href="/engineering/bridge-data-tools/" rel="prev"><span class="pn-lbl">← Previous project</span><span class="pn-ttl">Bridge Inspection Data Tools</span></a>
+  <a class="pn-next" href="/engineering/esp-calculator/" rel="next"><span class="pn-lbl">Next project →</span><span class="pn-ttl">HVAC ESP Calculator</span></a>
+</nav>
+
+<footer><span>© 2026 Moosa Zafar</span><span><a href="/engineering/">Engineering</a> · <a href="https://www.linkedin.com/in/mmoosazafar" target="_blank" rel="noopener">LinkedIn</a> · <a href="/Moosa-Zafar-Resume.pdf">Résumé</a></span></footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const $ = s => document.querySelector(s);
+const V3 = THREE.Vector3;
+const story = $('#story'), stage = $('#stage'), canvas = $('#cv'), infoEl = $('#info');
+const steps = [...document.querySelectorAll('.step')];
+const railBtns = [...document.querySelectorAll('#rail button')];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = t => t * t * (3 - 2 * t);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true });
+} catch (e) {
+  stage.classList.add('nogl');
+}
+
+if (renderer) {
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.localClippingEnabled = true;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 1, 4000);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.85;
+
+const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+sun.position.set(70, 190, 90);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 150, bottom: -150, near: 10, far: 600 });
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+const groundMat = new THREE.ShadowMaterial({ opacity: 0.3 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), groundMat);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+/* ---------- colours from the page's CSS tokens ---------- */
+const probe = document.createElement('span');
+probe.style.display = 'none';
+document.body.append(probe);
+const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+const inkC = new THREE.Color(), accC = new THREE.Color(), shadedEdge = new THREE.Color(0x1b1a17);
+function readTheme() { inkC.setStyle(css('--ink')); accC.setStyle(css('--accent')); }
+
+/* ---------- shared rendering pieces ---------- */
+const clip = new THREE.Plane(new V3(-1, 0, 0), 1e5);
+const lineMat = new THREE.LineBasicMaterial({ transparent: true, depthWrite: false, clippingPlanes: [clip], toneMapped: false });
+/* cut faces: each part's inside is drawn in its own colour, hatched; neighbouring colours alternate the hatch direction */
+const capCache = new Map(), white = new THREE.Color(1, 1, 1);
+/* Section caps, as in three.js's clipping-stencil example: for each part the plane crosses, its inside
+   faces add and outside faces subtract in the stencil buffer (clipped like the part), leaving non-zero
+   exactly where the plane is inside the solid; a hatched face lying on the plane is drawn only there.
+   Because the cap really sits on the plane, anything buried deeper in the part stays hidden. */
+const stBase = { depthWrite: false, depthTest: false, colorWrite: false, stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, clippingPlanes: [clip] };
+const stBack = new THREE.MeshBasicMaterial({ ...stBase, side: THREE.BackSide, stencilFail: THREE.IncrementWrapStencilOp, stencilZFail: THREE.IncrementWrapStencilOp, stencilZPass: THREE.IncrementWrapStencilOp });
+const stFront = new THREE.MeshBasicMaterial({ ...stBase, side: THREE.FrontSide, stencilFail: THREE.DecrementWrapStencilOp, stencilZFail: THREE.DecrementWrapStencilOp, stencilZPass: THREE.DecrementWrapStencilOp });
+const capPlane = new THREE.Group(), capGeo = new THREE.PlaneGeometry(4000, 4000);
+scene.add(capPlane);
+let capCount = 0;
+function capFor(mat, hex, own = false) {
+  const m = Array.isArray(mat) ? mat[0] : mat;
+  const key = hex || (m && m.uuid) || 'none';
+  if (!own && capCache.has(key)) return capCache.get(key);
+  const col = new THREE.Color();
+  if (hex) col.set(hex);
+  else {
+    col.copy(m && m.color ? m.color : white);
+    if (col.r * 0.2126 + col.g * 0.7152 + col.b * 0.0722 < 0.05) col.lerp(white, 0.18);
+  }
+  const dir = capCache.size % 2 ? '-' : '+';
+  const c = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, toneMapped: false,
+    stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc,
+    stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp });
+  c.onBeforeCompile = sh => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>',
+      `#include <color_fragment>\n float hz = mod(gl_FragCoord.x ${dir} gl_FragCoord.y, 9.0);\n diffuseColor.rgb *= hz < 2.0 ? 0.62 : 1.0;`);
+  };
+  c.customProgramCacheKey = () => 'cap' + dir + (own ? 'f' : '');
+  if (own) {
+    // fades with its part: alpha blending without becoming "transparent", which would move it out of the
+    // opaque pass and break the stencil sequence the caps rely on
+    c.blending = THREE.CustomBlending; c.blendSrc = THREE.SrcAlphaFactor; c.blendDst = THREE.OneMinusSrcAlphaFactor;
+    return c;
+  }
+  capCache.set(key, c);
+  return c;
+}
+readTheme();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readTheme);
+new MutationObserver(readTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+
+/* A model = { root, parts:[{obj, meshes, base, dir|moves, t0, t1, info}], mats:Set, caps:[], clipFrom, clipTo, clipSign, groundY, story } */
+function instrument(model, mesh, angle = 25, capHex = '', edges = true, fades = false) {
+  const ms = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  ms.forEach(m => {
+    if (model.mats.has(m)) return;
+    m.side = THREE.FrontSide;
+    m.clippingPlanes = [clip];
+    m.clipShadows = true;
+    m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1;
+    m.userData.op = m.opacity;
+    m.userData.tr = m.transparent;
+    m.needsUpdate = true;
+    model.mats.add(m);
+  });
+  mesh.castShadow = mesh.receiveShadow = true;
+  if (mesh.isInstancedMesh || mesh.isSkinnedMesh) return;
+  if (edges) {
+    const lm = fades ? lineMat.clone() : lineMat;
+    if (fades) { lm.clippingPlanes = [clip]; mesh.userData.fadeLines = lm; }
+    const lines = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, angle), lm);
+    lines.raycast = () => {};
+    mesh.add(lines);
+  }
+  const order = 10 + 3 * capCount++;
+  const back = new THREE.Mesh(mesh.geometry, stBack), front = new THREE.Mesh(mesh.geometry, stFront);
+  back.renderOrder = front.renderOrder = order;
+  back.raycast = front.raycast = () => {};
+  mesh.add(back, front);
+  const face = new THREE.Mesh(capGeo, capFor(mesh.material, capHex, fades));
+  if (fades) mesh.userData.fadeCap = face.material;
+  face.renderOrder = order + 1;
+  face.raycast = () => {};
+  face.onAfterRender = r => r.clearStencil();
+  if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+  model.caps.push({ mesh, back, front, face });
+  back.visible = front.visible = face.visible = false;
+}
+
+/* ---------- any GLB: one part per mesh, directions from the assembly centre ---------- */
+function fromGLTF(root) {
+  const model = { root: new THREE.Group(), parts: [], mats: new Set(), caps: [], clipFrom: 0, clipTo: 0, clipSign: -1, groundY: 0, name: '' };
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  const size = box.getSize(new V3()), centre = box.getCenter(new V3());
+  const diag = size.length() || 1, s = 140 / Math.max(size.x, size.y, size.z, 1e-6);
+  const meshes = [];
+  root.traverse(o => { if (o.isMesh) meshes.push(o); });
+  // node extras written by tools/step2glb.py: explode (vector, model units), order (0-1), label
+  const meta = new Map(meshes.map(m => {
+    let u = {};
+    for (let x = m; x && x !== root; x = x.parent) if (x.userData && ['explode', 'moves', 'order', 'label', 'kind', 'info'].some(k => x.userData[k] != null)) { u = x.userData; break; }
+    return [m, u];
+  }));
+  const holder = new THREE.Group();
+  meshes.forEach(m => holder.attach(m));
+  const info = meshes.map(m => {
+    const c = new THREE.Box3().setFromObject(m).getCenter(new V3()).sub(centre);
+    return { m, c, len: c.length() };
+  }).sort((a, b) => b.len - a.len);
+  info.forEach(({ m, c, len }, i) => {
+    const u = meta.get(m);
+    const dir = Array.isArray(u.explode) ? new V3().fromArray(u.explode)
+      : (len < diag * 0.02 ? new V3(0, 1, 0) : c.clone().normalize()).multiplyScalar(len * 0.9 + diag * 0.12);
+    const t0 = typeof u.order === 'number' ? 0.55 * u.order : info.length > 1 ? 0.55 * i / (info.length - 1) : 0;
+    const moves = Array.isArray(u.moves) && u.moves.length ? u.moves.map(q => ({ dir: new V3().fromArray(q.v), t0: q.order || 0, t1: (q.order || 0) + (q.span || 0.28) })) : null;
+    const inf = u.info && typeof u.info === 'object' ? u.info : {};
+    const card = { title: String(inf.title || u.label || m.name || 'Part'), text: String(inf.text || ''), size: String(inf.size || '') };
+    const pt = { obj: m, base: m.position.clone(), dir, t0, t1: t0 + 0.45, moves, info: card, meshes: [m] };
+    if (u.travel === 'ride') pt.ride = true;
+    if (u.hide != null) pt.hideIn = [].concat(u.hide).filter(x => typeof x === 'string');   // a cut's name, or "exploded"
+    if (u.travel === 'spring' && typeof u.len === 'number' && u.len > 0) pt.spring = { mesh: m, axis: 'x', len: u.len };
+    if (pt.spring) { m.geometry.computeBoundingBox(); pt.spring.s0 = m.scale.clone(); pt.spring.end = m.geometry.boundingBox.max.x; }
+    model.parts.push(pt);
+    if (pt.hideIn) m.material = m.material.clone();
+    instrument(model, m, 25, typeof u.cap === 'string' && /^#[0-9a-f]{6}$/i.test(u.cap) ? u.cap : '', true, !!pt.hideIn);
+  });
+  holder.scale.setScalar(s);
+  holder.position.copy(centre).multiplyScalar(-s);
+  model.root.add(holder);
+  const SF = root.userData && root.userData.story && root.userData.story.surface;
+  if (SF && Array.isArray(SF.contact) && Array.isArray(SF.stops) && SF.stops.length) model.surface = makeSurface(model, holder, SF);
+  // sectionSide 1 keeps the +X side of the cut (and the camera looks from -X); default keeps -X
+  model.clipSign = root.userData && root.userData.sectionSide === 1 ? 1 : -1;
+  model.clipFrom = -model.clipSign * (size.x * s / 2 + 4);
+  const sx = root.userData && root.userData.sectionX;
+  model.clipTo = typeof sx === 'number' ? (sx - centre.x) * s : 0;
+  model.groundY = -size.y * s / 2 - 0.6;
+  model.story = root.userData && root.userData.story || null;
+  const SD = model.story && model.story.stand;
+  if (SD && Array.isArray(SD.down) && Array.isArray(SD.front)) {
+    const up = new V3().fromArray(SD.down).normalize().negate();
+    const front = new V3().fromArray(SD.front).projectOnPlane(up).normalize();
+    const side = new V3().crossVectors(up, front);
+    // rows (side, up, front) map those model directions onto page X, Y (up) and Z (toward the first camera)
+    model.stand = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, front).transpose());
+  }
+  const main = { n: new V3(model.clipSign, 0, 0), c0: -model.clipSign * model.clipFrom, c1: -model.clipSign * model.clipTo };
+  model.cuts = { main, travel: main, bench: { n: new V3(-1, 0, 0), sweep: true } };
+  const T = model.story && model.story.cuts && model.story.cuts.travel;
+  if (T && Array.isArray(T.n) && Array.isArray(T.p)) {
+    const n = new V3().fromArray(T.n).normalize(), c1 = -n.dot(new V3().fromArray(T.p).sub(centre).multiplyScalar(s));
+    model.cuts.travel = { n, c0: c1 + 400, c1 };
+  }
+  const TV = model.story && model.story.travel;
+  if (TV && Array.isArray(TV.axis) && typeof TV.max === 'number') model.travel = { axis: new V3().fromArray(TV.axis).normalize(), max: TV.max };
+  // close-up for the detail chapter: target and notes in the GLB's units, converted to page space
+  const D = model.story && model.story.detail;
+  const toPage = v => new V3().fromArray(v).sub(centre).multiplyScalar(s);
+  if (D && Array.isArray(D.target) && typeof D.span === 'number') {
+    model.detail = {
+      title: String(D.title || 'Detail'), target: toPage(D.target), span: D.span * s, col: (typeof D.col === 'number' ? D.col : D.span * 0.25) * s,
+      legend: (Array.isArray(D.legend) ? D.legend : []).filter(l => Array.isArray(l) && /^#[0-9a-f]{6}$/i.test(l[0])).map(l => [l[0], String(l[1] || '')]),
+      notes: (Array.isArray(D.notes) ? D.notes : []).filter(n => Array.isArray(n.p)).map(n => ({ p: toPage(n.p), head: String(n.head || ''), text: String(n.text || '') })),
+    };
+  }
+  return model;
+}
+
+/* ---------- a pipe (or flat plate) under the wheels for the How it works chapter ----------
+   Its crown rises between the two wheels by  r + R - sqrt((R + r)^2 - a^2)  (wheel rolling radius r, half the
+   wheel spacing a, pipe radius R), which is how far it pushes the wedge and compresses the springs. */
+function makeSurface(model, holder, S) {
+  const up = new V3().fromArray(S.up).normalize(), along = new V3().fromArray(S.along).normalize();
+  const lat = new V3().crossVectors(along, up).normalize(), base = new V3().fromArray(S.contact);
+  const N = 72, half = S.span, wall = S.wall, y0 = S.y[0], y1 = S.y[1];
+  // separate vertices per face so the edges stay crisp: outer, inner, two ends (arc bands) and two sides
+  const strips = 4, nV = strips * 2 * (N + 1) + 8;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nV * 3), 3));
+  const idx = [];
+  const quadStrip = (o, flip) => { for (let i = 0; i < N; i++) { const a = o + 2 * i, b = a + 1, c = a + 2, d = a + 3; flip ? idx.push(a, c, b, b, c, d) : idx.push(a, b, c, b, d, c); } };
+  quadStrip(0, false); quadStrip(2 * (N + 1), true); quadStrip(4 * (N + 1), true); quadStrip(6 * (N + 1), false);
+  const q = 8 * (N + 1);
+  idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2, q + 4, q + 6, q + 5, q + 5, q + 6, q + 7);
+  geo.setIndex(idx);
+  const mat = new THREE.MeshStandardMaterial({ color: 0x8b9099, metalness: 0.45, roughness: 0.55 });
+  const mesh = new THREE.Mesh(geo, mat);
+  const stops = S.stops.map(([label, od]) => ({ label: String(label), k: od > 0 ? 2 / od : 0 }));
+  const sf = { mesh, geo, holder, up, along, lat, base, half, wall, y0, y1, a: S.half, r: S.r, stops, clock: 0, text: '' };
+  sf.liftFor = k => { const Rr = (k > 0 ? 1 / k : Infinity) + sf.r; return k > 0 ? sf.a * sf.a / (Rr + Math.sqrt(Rr * Rr - sf.a * sf.a)) : 0; };
+  sf.shape = (k, h) => {
+    const P = geo.attributes.position.array, v = new V3();
+    const put = (i, u, w, y) => { v.copy(base).addScaledVector(lat, u).addScaledVector(up, w).addScaledVector(along, y); P[3 * i] = v.x; P[3 * i + 1] = v.y; P[3 * i + 2] = v.z; };
+    const arc = (t, inner) => {
+      const sa = k * t, u = k > 1e-9 ? Math.sin(sa) / k : t, w = h - (k > 1e-9 ? (1 - Math.cos(sa)) / k : 0);
+      return inner ? [u - wall * Math.sin(sa), w - wall * Math.cos(sa)] : [u, w];
+    };
+    for (let i = 0; i <= N; i++) {
+      const t = -half + 2 * half * i / N, [uo, wo] = arc(t, false), [ui, wi] = arc(t, true);
+      put(2 * i, uo, wo, y0); put(2 * i + 1, uo, wo, y1);                                   // outer
+      put(2 * (N + 1) + 2 * i, ui, wi, y0); put(2 * (N + 1) + 2 * i + 1, ui, wi, y1);       // inner
+      put(4 * (N + 1) + 2 * i, uo, wo, y0); put(4 * (N + 1) + 2 * i + 1, ui, wi, y0);       // end y0
+      put(6 * (N + 1) + 2 * i, uo, wo, y1); put(6 * (N + 1) + 2 * i + 1, ui, wi, y1);       // end y1
+    }
+    for (const [j, t] of [[0, -half], [4, half]]) {
+      const [uo, wo] = arc(t, false), [ui, wi] = arc(t, true);
+      put(q + j, uo, wo, y0); put(q + j + 1, uo, wo, y1); put(q + j + 2, ui, wi, y0); put(q + j + 3, ui, wi, y1);
+    }
+    geo.attributes.position.needsUpdate = true;
+    geo.computeVertexNormals(); geo.computeBoundingBox(); geo.computeBoundingSphere();
+  };
+  // a fixed box covering every shape it takes, so the camera holds still while it changes
+  const kMax = Math.max(...stops.map(s => s.k));
+  sf.shape(kMax, sf.liftFor(kMax)); const b1 = geo.boundingBox.clone();
+  sf.shape(0, 0); sf.frameBox = b1.union(geo.boundingBox);
+  mesh.visible = false; mesh.castShadow = false; mesh.receiveShadow = true;
+  mesh.userData.noShadow = true;   // its shadow on the ground only adds clutter
+  sf.part = { obj: mesh, base: new V3(), dir: new V3(), t0: 0, t1: 1, moves: null, meshes: [mesh], frameBox: sf.frameBox,
+    info: { title: 'Pipe', text: 'Steel surface for the demo, stepping from flat plate to a 6\u2033 pipe. The magnetic wheels sit on it; its crown pushes the wedge up between them.', size: '' } };
+  sf.part.showIf = () => cur.tv > 0.05;
+  instrument(model, mesh, 25, typeof S.cap === 'string' ? S.cap : '', false, true);
+  return sf;
+}
+
+/* each part's position at explode amount e: one straight move, or a sequence of staged moves */
+function posePart(pt, e) {
+  pt.obj.position.copy(pt.base);
+  if (pt.moves) for (const q of pt.moves) pt.obj.position.addScaledVector(q.dir, ease(clamp((e - q.t0) / (q.t1 - q.t0))));
+  else pt.obj.position.addScaledVector(pt.dir, ease(clamp((e - pt.t0) / (pt.t1 - pt.t0))));
+}
+/* size and centre assembled and exploded; the camera scales its chapter distances by these against REF */
+const qIdentity = new THREE.Quaternion();
+function measure(m) {
+  m.root.quaternion.identity();
+  const out = [0, 1].map(e => {
+    m.parts.forEach(pt => posePart(pt, e));
+    m.root.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(m.root);
+    return { r: b.getSize(new V3()).length() / 2, c: b.getCenter(new V3()), box: b };
+  });
+  m.fitA = out[0]; m.fitE = out[1];
+  if (m.stand) {
+    m.parts.forEach(pt => posePart(pt, 0));
+    m.root.quaternion.copy(m.stand); m.root.updateMatrixWorld(true);
+    m.groundStand = new THREE.Box3().setFromObject(m.root).min.y - 0.4;
+    m.root.quaternion.identity(); m.root.updateMatrixWorld(true);
+  }
+  return m;
+}
+
+/* chapter text comes from the model (scene extras "story"); the page's own text is the ARC 40M's,
+   and a dropped model without a story gets plain descriptions instead */
+const GENERIC = [
+  ['Assembled', 'Scroll to take the assembly apart.'],
+  ['How it works', 'This model has no motion described, so the chapter shows it whole.'],
+  ['Exploded view', 'Each part moves out from the assembly centre along its own line.'],
+  ['Section view', 'A plane cuts through the assembly; each part is hatched in its own colour.'],
+  ['Close-up', 'This model has no close-up described.'],
+];
+const sub = $('.sub');
+const storyEls = steps.slice(0, 5).map(sec => {
+  const h = sec.querySelector('h2'), p = sec.querySelector('p'), note = sec.querySelector('.note');
+  return { h, p, note, h0: h.innerHTML, p0: p.innerHTML, n0: note ? note.innerHTML : '' };
+});
+const sub0 = sub.innerHTML;
+function applyStory(st, keepSub) {
+  sub.innerHTML = sub0;
+  // the ARC 40M keeps the page's own subtitle (Moosa's wording); dropped models may bring theirs
+  if (st && typeof st.sub === 'string' && !keepSub) sub.textContent = st.sub;
+  storyEls.forEach((E, i) => {
+    const t = st && Array.isArray(st.steps) && st.steps[i];
+    if (t && typeof t.h === 'string') { E.h.textContent = t.h; E.p.textContent = String(t.p || ''); }
+    else if (st === 'page') { E.h.innerHTML = E.h0; E.p.innerHTML = E.p0; }
+    else { E.h.textContent = GENERIC[i][0]; E.p.textContent = GENERIC[i][1]; }
+    if (E.note) {
+      if (t && typeof t.note === 'string') { E.note.textContent = t.note; E.note.hidden = false; }
+      else if (st === 'page') { E.note.innerHTML = E.n0; E.note.hidden = false; }
+      else E.note.hidden = true;
+    }
+  });
+}
+
+/* ---------- what is this part? hover on desktop, tap on touch ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const hlMats = new Map();
+let hovered = null, pointer = null, pickKey = '', tapped = null, dragging = false, activeStep = -1;
+const infoT = infoEl.querySelector('b'), infoX = infoEl.querySelector('.tx'), infoS = infoEl.querySelector('.sz');
+const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+$('#hint').textContent = canHover ? 'Hover any part to see what it is. Pinch or Ctrl + scroll to zoom.' : 'Tap any part to see what it is. Pinch to zoom.';
+function pickAt(cx, cy) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const meshes = model.parts.filter(pt => pt.obj.visible && (pt.fade ?? 1) > 0.5).flatMap(pt => pt.meshes);
+  for (const h of ray.intersectObjects(meshes, false)) {
+    if (clip.distanceToPoint(h.point) < 0) continue;   // cut away by the section
+    const pt = model.parts.find(q => q.meshes.includes(h.object));
+    if (pt) return pt;
+  }
+  return null;
+}
+function lit(mat) {
+  if (Array.isArray(mat)) return mat.map(lit);
+  let c = hlMats.get(mat);
+  if (!c) { c = mat.clone(); if (c.emissive) { c.emissive.copy(accC); c.emissiveIntensity = 0.55; } hlMats.set(mat, c); }
+  return c;
+}
+function setHover(pt) {
+  if (pt === hovered) return;
+  if (hovered) hovered.meshes.forEach(m => { if (m.userData.mat0) m.material = m.userData.mat0; });
+  hovered = pt;
+  if (pt) pt.meshes.forEach(m => { m.userData.mat0 = m.material; m.material = lit(m.material); });
+  stage.classList.toggle('hovering', !!pt);
+}
+function showInfo(pt, cx, cy) {
+  if (!pt) { infoEl.classList.remove('on'); return; }
+  infoT.textContent = pt.info.title;
+  infoX.textContent = pt.info.text; infoX.hidden = !pt.info.text;
+  infoS.textContent = pt.info.size || ''; infoS.hidden = !pt.info.size;
+  const r = stage.getBoundingClientRect(), x = cx - r.left, y = cy - r.top;
+  const w = infoEl.offsetWidth, h = infoEl.offsetHeight, W = r.width, H = r.height;
+  let left = x + 18, top = y + 18;
+  if (left + w > W - 12) left = x - w - 18;
+  if (top + h > H - 12) top = y - h - 18;
+  infoEl.style.transform = `translate(${Math.round(Math.min(Math.max(12, left), W - w - 12))}px,${Math.round(Math.max(12, top))}px)`;
+  infoEl.classList.add('on');
+}
+function clearHover() {
+  setHover(null); showInfo(null); pickKey = ''; tapped = null;
+  hlMats.forEach(c => c.dispose()); hlMats.clear();
+}
+let model = null;
+const readoutEl = $('#readout');
+const marksEl = $('#marks'), fitsEl = $('#fits'), railDetail = $('#rail-detail'), legendEl = $('#legend'), titleEl = $('#title');
+/* one title per chapter: a model's story can name them, otherwise these */
+function chapterTitle(i) {
+  const st = model && model.story;
+  if (st && Array.isArray(st.titles) && typeof st.titles[i] === 'string') return st.titles[i];
+  return ['Assembled', 'How it works', 'Exploded view', 'Section view', 'Close-up', 'Workbench'][i] || '';
+}
+function setTitle(i) {
+  const t = chapterTitle(i);
+  if (titleEl.textContent === t) return;
+  titleEl.textContent = t;
+  if (!reduce.matches) titleEl.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'ease-out' });
+}
+let markEls = [];
+function applyDetail(m) {
+  marksEl.textContent = ''; fitsEl.textContent = ''; legendEl.textContent = '';
+  const D = m.detail;
+  (D && D.legend || []).forEach(([c, t]) => {
+    const li = document.createElement('li'), sw = document.createElement('i');
+    sw.style.background = c; li.append(sw, document.createTextNode(t)); legendEl.append(li);
+  });
+  railDetail.textContent = D ? D.title : 'Detail';
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  marksEl.append(svg);
+  markEls = (D ? D.notes : []).map((n, i) => {
+    const el = document.createElement('div'); el.className = 'mk'; el.textContent = String(i + 1);
+    el.line = document.createElementNS(NS, 'line'); el.dot = document.createElementNS(NS, 'circle'); el.dot.setAttribute('r', '3.5');
+    svg.append(el.line, el.dot);
+    marksEl.append(el);
+    const li = document.createElement('li'); const span = document.createElement('span');
+    if (n.head) { const b = document.createElement('b'); b.textContent = n.head + '. '; span.append(b); }
+    span.append(document.createTextNode(n.text));
+    li.append(span); fitsEl.append(li);
+    li.addEventListener('pointerenter', () => el.classList.add('on'));
+    li.addEventListener('pointerleave', () => el.classList.remove('on'));
+    return el;
+  });
+}
+function useModel(m) {
+  if (m.surface && !m.surface.mesh.parent) { m.surface.holder.add(m.surface.mesh); m.parts.push(m.surface.part); }
+  if (model) {
+    scene.remove(model.root);
+    model.root.traverse(o => { if (o.geometry && o.type === 'LineSegments') o.geometry.dispose(); });
+  }
+  model = m;
+  scene.add(m.root);
+  ground.position.y = m.groundY;
+  clearHover();
+  camT.ok = false; lookCur.ok = false;
+  readoutEl.hidden = true; readoutEl.textContent = '';
+  applyStory(m.story || null, !!m.isHome);
+  applyDetail(m);
+  setTitle(Math.max(0, activeStep));
+  stage.classList.remove('waiting');
+  capPlane.clear();
+  m.caps.forEach(c => capPlane.add(c.face));
+}
+// the chapter camera distances (K) were tuned on a model of this assembled and exploded size
+const REF = { A: { r: 103.11, c: new V3(-1.5, 9.375, 0) }, E: { r: 199.31, c: new V3(37.5, 2.4, 0) } };
+const defaultModel = (document.querySelector('meta[name="lab-model"]') || {}).content || '';
+stage.classList.add('waiting');
+
+/* ---------- scroll → state ---------- */
+// per chapter: explode, x-ray, section, detail close-up, travel (springs working), stand upright,
+// hide the probe set, which cut, camera azimuth°, elevation°, distance. The camera always aims at the
+// middle of the visible parts.
+const K = [
+  { e: 0, w: 0, s: 0, dt: 0, tv: 0, st: 1, hp: 0, cut: 'main', az: 38, el: 18, d: 325 },
+  { e: 0, w: 0, s: 1, dt: 0, tv: 1, st: 0, hp: 0, cut: 'travel', az: 66, el: 14, d: 320 },
+  { e: 1, w: 0, s: 0, dt: 0, tv: 0, st: 0, hp: 1, cut: 'travel', az: -50, el: 28, d: 560 },
+  { e: 0, w: 0, s: 1, dt: 0, tv: 0, st: 0, hp: 0, cut: 'main', az: 66, el: 14, d: 320 },
+  { e: 0, w: 0, s: 1, dt: 1, tv: 0, st: 0, hp: 0, cut: 'main', az: 84, el: 6, d: 320 },
+  { e: 0.45, w: 0, s: 0, dt: 0, tv: 0, st: 0, hp: 0, cut: 'bench', az: 36, el: 26, d: 490 },
+];
+// easing window inside each transition, per property
+const WIN = [
+  { st: [0.05, 0.45], s: [0.45, 0.85], tv: [0.6, 1] },
+  { tv: [0, 0.3], s: [0, 0.35], hp: [0.25, 0.35], e: [0.3, 0.95] },
+  { e: [0.02, 0.5], s: [0.5, 0.95], hp: [0.92, 1] },
+  { dt: [0.1, 0.85] },
+  { dt: [0, 0.45], s: [0.1, 0.5], e: [0.35, 0.9] },
+];
+const user = { e: 0.45, w: 0, s: 0, dt: 0, tv: 0, st: 0, hp: 0 };
+function stepH() { return steps[0].offsetHeight || innerHeight; }
+function progress() { return clamp(-story.getBoundingClientRect().top / stepH(), 0, K.length - 1); }
+function desired(p) {
+  const i = Math.min(Math.floor(p), K.length - 2), f = p - i;
+  // the section chapter looks at the cut face, so it mirrors when the model keeps the other side
+  // a model can set its own camera per chapter (scene extras story.cams: {"1": {"az": -18}})
+  const kf = j => {
+    const o = { ...K[j] };
+    if ((j === 3 || j === 4) && model && model.clipSign > 0) o.az = -o.az;
+    const c = model && model.story && model.story.cams && model.story.cams[j];
+    if (c) for (const key of ['az', 'el', 'd']) if (typeof c[key] === 'number') o[key] = c[key];
+    return o;
+  };
+  const a = kf(i), b = i + 1 === K.length - 1 ? { ...K[i + 1], ...user } : kf(i + 1);
+  const out = {};
+  out.cut = a.s > 0.001 && (b.s <= 0.001 || f < 0.5) ? a.cut : b.cut;
+  for (const k of Object.keys(a)) {
+    if (k === 'cut') continue;
+    const [w0, w1] = (WIN[i] && WIN[i][k]) || [0.12, 0.88];
+    const t = ease(clamp((f - w0) / (w1 - w0)));
+    out[k] = k === 'az' ? a.az + (((b.az - a.az) % 360 + 540) % 360 - 180) * t : lerp(a[k], b[k], t);
+  }
+  // the camera direction as seen from the model, so a chapter change turns the model straight to its next
+  // view instead of tumbling (the standing first chapter's view is undone by the stand rotation)
+  const [w0, w1] = (WIN[i] && WIN[i].az) || [0.12, 0.88];
+  const tl = ease(clamp((f - w0) / (w1 - w0)));
+  out.look = lookLocal(a, new V3()).lerp(lookLocal(b, tmpB), tl).normalize();
+  out.up = upLocal(a, i, new V3()).lerp(upLocal(b, i + 1, tmpB), tl).normalize();
+  return out;
+}
+/* screen "up" relative to the model: the standing chapter and the How it works view both keep the model's own
+   up (its bight) at the top, so the change between them turns the model without rolling it */
+function upLocal(k, j, v) {
+  if (model && model.stand && (k.st > 0.5 || j === 1)) return v.set(0, 1, 0).applyQuaternion(qInv.copy(model.stand).invert());
+  return v.set(0, 1, 0);
+}
+const tmpB = new V3(), qInv = new THREE.Quaternion();
+function lookLocal(k, v) {
+  const az = THREE.MathUtils.degToRad(k.az), el = THREE.MathUtils.degToRad(k.el);
+  v.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));
+  if (model && model.stand && k.st > 0.5) v.applyQuaternion(qInv.copy(model.stand).invert());
+  return v;
+}
+
+const cur = { ...K[0] };
+const target = new V3();
+const controls = new OrbitControls(camera, canvas);
+controls.enableZoom = false; controls.enablePan = false; controls.enableDamping = true;
+controls.enabled = false;
+canvas.style.touchAction = '';
+let live = false, userOrbit = false;
+let orbitDown = null;
+canvas.addEventListener('pointerdown', e => { orbitDown = live ? { x: e.clientX, y: e.clientY } : null; });
+canvas.addEventListener('pointermove', e => {
+  if (orbitDown && !userOrbit && Math.hypot(e.clientX - orbitDown.x, e.clientY - orbitDown.y) > 6) userOrbit = true;
+});
+canvas.addEventListener('pointerup', () => { orbitDown = null; });
+canvas.addEventListener('pointercancel', () => { orbitDown = null; });
+
+function fitScale() { const a = camera.aspect; return a < 1.25 ? Math.pow(1.25 / a, 0.95) : 1; }
+let offY = 0, band = [0.11, 0.62];
+/* critically damped spring toward a target (game-engine "smooth damp"): no lurch at the start, no overshoot.
+   Each key keeps its own velocity; smooth is roughly the time in seconds to get most of the way there. */
+const vel = {};
+function damp(current, target, dt, smooth, key) {
+  const v = vel[key] || 0, omega = 2 / smooth, x = omega * dt;
+  const e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  const change = current - target, temp = (v + omega * change) * dt;
+  vel[key] = (v - omega * temp) * e;
+  return target + (change + temp) * e;
+}
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  if (w >= 900) camera.setViewOffset(w, h, -Math.min(230, w * 0.15), 0, w, h);
+  else camera.setViewOffset(w, h, 0, offY, w, h);
+  camera.updateProjectionMatrix();
+}
+/* narrow screens: the model sits in the free band between the title and the text panel of the current chapter */
+/* where chapter i's panel top sits once its chapter has settled (the panel is laid out inside its 100svh step) */
+function restTop(i, h) {
+  const st = steps[clamp(i, 0, steps.length - 1)], panel = st.querySelector('.panel');
+  return clamp(panel.offsetTop - st.offsetTop, h * 0.4, h);
+}
+let headPx = 0;
+function layoutBand(p, dt) {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (w >= 900) { band = [0.2, 0.95]; return; }
+  const i = Math.floor(p), f = ease(clamp(p - i));
+  const top = lerp(restTop(i, h), restTop(i + 1, h), f);
+  const sr = stage.getBoundingClientRect();
+  headPx = damp(headPx || 1, $('.head').getBoundingClientRect().bottom - sr.top + 8, dt, 0.3, 'head');
+  band = [headPx / h, (top - 10) / h];
+  const want = h / 2 - (headPx + top - 10) / 2;
+  const next = damp(offY, want, dt, 0.35, 'offY');
+  if (Math.abs(next - offY) > 0.05) { offY = next; camera.setViewOffset(w, h, 0, offY, w, h); camera.updateProjectionMatrix(); }
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+/* how much further back the camera must sit so every part's box stays clear of the text and the edges */
+const corner = new V3(), boxNow = new THREE.Box3(), sweepBox = new THREE.Box3(), partBox = new THREE.Box3(), viewBox = new THREE.Box3();
+const camT = new V3();   // where the camera aims: eased toward the middle of the visible parts
+const lookCur = new V3(), upCur = new V3(0, 1, 0), yAxis = new V3(0, 1, 0);   // camera direction and up, relative to the model, eased
+function roomFor(dir, d) {
+  model.root.updateMatrixWorld(true);
+  camera.position.copy(target).addScaledVector(dir, d);
+  camera.lookAt(target);
+  camera.updateMatrixWorld();
+  const wide = stage.clientWidth >= 900;
+  const [x0, x1, y0, y1] = wide ? [-0.45, 0.95, -0.9, 0.78] : [-0.95, 0.95, 1 - 2 * band[1], 1 - 2 * band[0]];
+  const o = corner.copy(target).project(camera);
+  const ox = o.x, oy = o.y;
+  let s = 1;
+  for (const pt of model.parts) {
+    if (!pt.obj.visible) continue;
+    if (pt.frameBox) boxNow.copy(pt.frameBox).applyMatrix4(pt.obj.matrixWorld); else boxNow.setFromObject(pt.obj);
+    for (let i = 0; i < 8; i++) {
+      corner.set(i & 1 ? boxNow.max.x : boxNow.min.x, i & 2 ? boxNow.max.y : boxNow.min.y, i & 4 ? boxNow.max.z : boxNow.min.z).project(camera);
+      const dx = corner.x - ox, dy = corner.y - oy;
+      if (dx > 1e-6) s = Math.min(s, (x1 - ox) / dx); else if (dx < -1e-6) s = Math.min(s, (x0 - ox) / dx);
+      if (dy > 1e-6) s = Math.min(s, (y1 - oy) / dy); else if (dy < -1e-6) s = Math.min(s, (y0 - oy) / dy);
+    }
+  }
+  return s < 1 && s > 0.05 ? 1 / s : 1;
+}
+
+/* ---------- zoom: buttons, pinch, Ctrl/⌘ + wheel, double-click; plain wheel keeps scrolling the page ---------- */
+const zoom = { fT: 1, pan: new V3(), panT: new V3() };
+const lastLook = new V3(), zPlane = new THREE.Plane(), zHit = new V3();
+function pointUnder(cx, cy) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const meshes = model.parts.filter(pt => pt.obj.visible && (pt.fade ?? 1) > 0.5).flatMap(pt => pt.meshes);
+  const hit = ray.intersectObjects(meshes, false).find(h => clip.distanceToPoint(h.point) >= 0);
+  if (hit) return hit.point.clone();
+  zPlane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(zHit).clone(), lastLook);
+  return ray.ray.intersectPlane(zPlane, zHit) ? zHit.clone() : lastLook.clone();
+}
+function zoomBy(ratio, cx, cy) {
+  if (!model) return;
+  const look = live && userOrbit ? controls.target : lastLook;
+  const f0 = live && userOrbit ? 1 : zoom.fT;
+  const f1 = live && userOrbit ? ratio : clamp(zoom.fT * ratio, 0.12, 1.6);
+  const r = f1 / f0;
+  if (Math.abs(r - 1) < 1e-4) return;
+  const H = cx == null ? look.clone() : pointUnder(cx, cy);
+  const shift = H.sub(look).multiplyScalar(1 - r);
+  if (live && userOrbit) {
+    const off = camera.position.clone().sub(controls.target).multiplyScalar(r);
+    controls.target.add(shift); camera.position.copy(controls.target).add(off);
+    return;
+  }
+  zoom.fT = f1; zoom.panT.add(shift);
+  if (f1 > 0.995 && r > 1) zoom.panT.set(0, 0, 0);
+}
+document.querySelectorAll('.zoom button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.z === 'fit') { zoom.fT = 1; zoom.panT.set(0, 0, 0); userOrbit = false; return; }
+  zoomBy(b.dataset.z === 'in' ? 0.7 : 1 / 0.7);
+}));
+canvas.addEventListener('wheel', e => {
+  if (!(e.ctrlKey || e.metaKey)) return;        // plain scrolling still moves through the chapters
+  e.preventDefault();
+  zoomBy(Math.exp(clamp(e.deltaY, -60, 60) * 0.006), e.clientX, e.clientY);
+}, { passive: false });
+let gscale = 1;                                   // Safari's trackpad pinch
+canvas.addEventListener('gesturestart', e => { e.preventDefault(); gscale = 1; });
+canvas.addEventListener('gesturechange', e => { e.preventDefault(); zoomBy(gscale / e.scale, e.clientX, e.clientY); gscale = e.scale; });
+canvas.addEventListener('dblclick', e => { zoomBy(zoom.fT < 0.2 ? 1 / zoom.fT : 0.55, e.clientX, e.clientY); });
+const touches = new Map(); let pinchD = 0, pinched = false;
+canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { touches.set(e.pointerId, e); if (touches.size === 2) { const [a, b] = [...touches.values()]; pinchD = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); pinched = true; } } });
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'touch' || !touches.has(e.pointerId)) return;
+  touches.set(e.pointerId, e);
+  if (touches.size === 2) {
+    const [a, b] = [...touches.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    if (pinchD > 0 && d > 0) zoomBy(pinchD / d, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+    pinchD = d;
+  }
+});
+const endTouch = e => { touches.delete(e.pointerId); if (touches.size < 2) pinchD = 0; if (!touches.size) setTimeout(() => { pinched = false; }, 0); };
+canvas.addEventListener('pointerup', endTouch);
+canvas.addEventListener('pointercancel', endTouch);
+
+/* ---------- what is this part? events ---------- */
+canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pointer = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { pointer = null; setHover(null); showInfo(null); } });
+let down = null;
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+canvas.addEventListener('pointerup', e => {
+  if (!down || e.pointerType === 'mouse') { down = null; return; }
+  if (!pinched && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10 && performance.now() - down.t < 450 && model) {
+    const pt = pickAt(e.clientX, e.clientY);
+    setHover(pt); showInfo(pt, e.clientX, e.clientY);
+    tapped = pt ? { p: progress() } : null;
+  }
+  down = null;
+});
+controls.addEventListener('start', () => { dragging = true; setHover(null); showInfo(null); });
+controls.addEventListener('end', () => { dragging = false; pickKey = ''; });
+
+let running = true;
+new IntersectionObserver(es => { running = es[0].isIntersecting; }).observe(story);
+
+const tmp = new V3();
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!running || !model) return;
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const p = progress();
+  layoutBand(p, Math.max(0.001, dt));
+  const want = desired(p);
+  const k = 1 - Math.exp(-dt * 7);          // still used for zoom panning and hover
+  const SMOOTH = 0.32, SMOOTH_CAM = 0.55, SMOOTH_AIM = 0.18, FADE = 0.2;   // seconds: model state, camera turn, aim, fades
+
+  const nowLive = p > K.length - 1.4;
+  if (nowLive !== live) {
+    live = nowLive;
+    stage.classList.toggle('live', live);
+    controls.enabled = live;
+    canvas.style.touchAction = live ? 'pan-y' : '';
+    userOrbit = false;
+  }
+
+  for (const key of ['e', 'w', 'dt', 'tv', 'st', 'hp']) cur[key] = damp(cur[key], want[key], dt, SMOOTH, key);
+  // a cut fully closes before another one opens, so one cut's depth never lands on another's plane
+  if (cur.cut !== want.cut && cur.s < 0.002) cur.cut = want.cut;
+  cur.s = Math.max(0, damp(cur.s, cur.cut === want.cut ? want.s : 0, dt, SMOOTH, 's'));
+  // stand upright (chapter 0) or lie as modelled: the whole model turns about its centre
+  const sd = model.stand ? ease(clamp(cur.st)) : 0;
+  model.root.quaternion.slerpQuaternions(qIdentity, model.stand || qIdentity, sd);
+  model.root.updateMatrixWorld(true);
+  ground.position.y = lerp(model.groundY, model.groundStand ?? model.groundY, sd);
+  for (const pt of model.parts) posePart(pt, cur.e);
+  // parts that sit out a cut (the probe set in the wheel cut) or the exploded view
+  for (let i = 0; i < model.parts.length; i++) {
+    const pt = model.parts[i];
+    if (!pt.hideIn && !pt.showIf) continue;
+    const show = pt.showIf ? pt.showIf() : !((cur.s > 0.002 && pt.hideIn.includes(cur.cut)) || (cur.hp > 0.5 && pt.hideIn.includes('exploded')));
+    pt.fade ??= pt.showIf ? 0 : 1;
+    pt.fade = clamp(damp(pt.fade, show ? 1 : 0, dt, FADE, 'fade' + i));
+    if (!show && pt.fade < 0.003) pt.fade = 0;
+    pt.obj.visible = pt.fade > 0;
+    for (const m of pt.meshes) {
+      (Array.isArray(m.material) ? m.material : [m.material]).forEach(mm => { mm.userData.fade = pt.fade; });
+      m.castShadow = !m.userData.noShadow && pt.fade > 0.5;
+    }
+  }
+  if (live && userOrbit) {
+    controls.update();
+    ['az', 'el', 'd', 'tx', 'ty', 'tz'].forEach(q => { vel[q] = 0; });   // scripted easing resumes from rest
+    tmp.copy(camera.position).sub(controls.target);
+    cur.d = tmp.length();
+    lookCur.copy(tmp).normalize().applyQuaternion(qInv.copy(model.root.quaternion).invert());
+    upCur.set(0, 1, 0); camera.up.set(0, 1, 0);
+    ['lx', 'ly', 'lz', 'ux', 'uy', 'uz'].forEach(q => { vel[q] = 0; });
+    camT.copy(controls.target);
+  } else {
+    const fe = ease(clamp(cur.e));
+    const fit = lerp(model.fitA.r / REF.A.r, model.fitE.r / REF.E.r, fe);
+    if (!lookCur.ok) { lookCur.copy(want.look); upCur.copy(want.up); lookCur.ok = true; }
+    else {
+      lookCur.set(damp(lookCur.x, want.look.x, dt, SMOOTH_CAM, 'lx'), damp(lookCur.y, want.look.y, dt, SMOOTH_CAM, 'ly'), damp(lookCur.z, want.look.z, dt, SMOOTH_CAM, 'lz')).normalize();
+      upCur.set(damp(upCur.x, want.up.x, dt, SMOOTH_CAM, 'ux'), damp(upCur.y, want.up.y, dt, SMOOTH_CAM, 'uy'), damp(upCur.z, want.up.z, dt, SMOOTH_CAM, 'uz')).normalize();
+    }
+    camera.up.copy(upCur).applyQuaternion(model.root.quaternion);
+    const sway = reduce.matches ? 0 : THREE.MathUtils.degToRad(7 * Math.sin(now / 2600) * (1 - clamp(p)));
+    const dir = new V3().copy(lookCur).applyQuaternion(model.root.quaternion).applyAxisAngle(yAxis, sway);
+    viewBox.makeEmpty();
+    for (const pt of model.parts) if (pt.obj.visible) viewBox.union(pt.frameBox ? partBox.copy(pt.frameBox).applyMatrix4(pt.obj.matrixWorld) : partBox.setFromObject(pt.obj));
+    viewBox.getCenter(tmp);
+    // the aim follows the model's middle closely, so it never drifts off-centre while parts move
+    if (!camT.ok) { camT.copy(tmp); camT.ok = true; ['tx', 'ty', 'tz'].forEach(q => { vel[q] = 0; }); }
+    else camT.set(damp(camT.x, tmp.x, dt, SMOOTH_AIM, 'tx'), damp(camT.y, tmp.y, dt, SMOOTH_AIM, 'ty'), damp(camT.z, tmp.z, dt, SMOOTH_AIM, 'tz'));
+    target.copy(camT);
+    let dWant = want.d * fitScale() * fit;
+    dWant *= roomFor(dir, dWant);
+    const dd = ease(clamp(cur.dt));
+    if (dd > 0.001 && model.detail) {
+      target.lerp(model.root.localToWorld(tmp.copy(model.detail.target)), dd);
+      const t15 = Math.tan(THREE.MathUtils.degToRad(15)), W = stage.clientWidth, H = stage.clientHeight;
+      const availH = (W >= 900 ? 0.88 : band[1] - band[0] - 0.04) * H, availW = (W >= 900 ? 0.55 : 0.9) * W;
+      const dDetail = Math.max(model.detail.span / (2 * t15 * availH / H), model.detail.span * 0.7 / (2 * t15 * availW / H));
+      dWant = lerp(dWant, dDetail, dd);
+    }
+    zoom.pan.lerp(zoom.panT, k);
+    target.add(zoom.pan);
+    // ease in, but back off at once when the parts need the room, so nothing overflows the screen or the text
+    cur.d = damp(cur.d, dWant * zoom.fT, dt, SMOOTH_CAM, 'd');
+    if (cur.d < dWant * zoom.fT) { cur.d = dWant * zoom.fT; vel.d = 0; }
+    camera.position.copy(target).addScaledVector(dir, cur.d);
+    camera.lookAt(target);
+    lastLook.copy(target);
+    if (live) controls.target.copy(target);
+  }
+
+  // how it works: the probe rides up and down and the springs take up the movement (after framing, so the camera holds still)
+  const tw = model.travel ? ease(clamp(cur.tv)) : 0;
+  let lift = tw > 0.001 ? model.travel.max * tw * (reduce.matches ? 0.6 : 0.5 - 0.5 * Math.cos(now / 1000 * 2)) : 0;
+  const SF = model.surface;
+  if (SF) {
+    // flat plate, 12", 8", 6" and back: hold each size, then roll smoothly (in curvature) to the next
+    const HOLD = 1.4, MOVE = 1.1, n = SF.stops.length;
+    SF.clock = tw < 0.05 ? 0 : SF.clock + (tw > 0.9 ? dt : 0);
+    let kk, at;
+    if (reduce.matches) { at = n - 1; kk = SF.stops[at].k; }
+    else {
+      const t = SF.clock % (n * (HOLD + MOVE)), i = Math.floor(t / (HOLD + MOVE)), loc = t - i * (HOLD + MOVE), j = (i + 1) % n;
+      const m = ease(clamp((loc - HOLD) / MOVE));
+      kk = lerp(SF.stops[i].k, SF.stops[j].k, m); at = m < 0.5 ? i : j;
+    }
+    const crown = SF.liftFor(kk) - (1 - tw) * 0.025;   // the surface rises into place as the chapter opens
+    if (SF.mesh.visible) SF.shape(kk, crown);
+    lift = Math.max(0, crown);
+    const txt = tw < 0.3 ? '' : SF.stops[at].k === 0 && lift < 0.00005 ? `${SF.stops[at].label}: wedge at rest` : `${SF.stops[at].label}: wedge pushed up ${(lift * 1000).toFixed(1)} mm`;
+    if (txt !== SF.text) { SF.text = txt; readoutEl.textContent = txt; readoutEl.hidden = !txt; }
+  }
+  for (const pt of model.parts) {
+    if (pt.ride && lift) pt.obj.position.addScaledVector(model.travel.axis, lift);
+    if (pt.spring) {
+      // compress along the spring's axis, keeping its fixed end in place (meshes may carry a quantization scale)
+      const S = pt.spring, a = S.axis, f = (S.len - lift) / S.len, keep = S.s0[a] * S.end * (1 - f);
+      S.mesh.scale[a] = S.s0[a] * f;
+      if (S.mesh === pt.obj) S.mesh.position[a] += keep; else S.mesh.position[a] = S.p0[a] + keep;
+    }
+  }
+
+  // surfaces and lines
+  const w = cur.w;
+  for (const m of model.mats) {
+    m.opacity = m.userData.op * (1 - 0.94 * w) * (m.userData.fade ?? 1);
+    const tr = m.opacity < 0.999 || !!m.userData.tr;
+    if (tr !== m.transparent) { m.transparent = tr; m.needsUpdate = true; }
+    m.depthWrite = m.opacity > 0.5;
+  }
+  for (const [src, c] of hlMats) {
+    c.opacity = src.opacity; c.depthWrite = src.depthWrite;
+    if (c.transparent !== src.transparent) { c.transparent = src.transparent; c.needsUpdate = true; }
+  }
+  lineMat.color.lerpColors(shadedEdge, inkC, w);
+  lineMat.opacity = 0.22 + 0.78 * w;
+  for (const pt of model.parts) {
+    if (!pt.hideIn && !pt.showIf) continue;
+    for (const m of pt.meshes) {
+      const L = m.userData.fadeLines, F = m.userData.fadeCap;
+      if (L) { L.color.copy(lineMat.color); L.opacity = lineMat.opacity * pt.fade; }
+      if (F) F.opacity = pt.fade;
+    }
+  }
+  stage.style.setProperty('--g', (w * 0.55).toFixed(3));
+  groundMat.opacity = 0.3 * (1 - cur.e) * (1 - w) * (1 - clamp(cur.dt));
+  // section
+  const sOn = cur.s > 0.002;
+  const C = model.cuts[cur.cut] || model.cuts.main;
+  let cutAt = null;
+  if (sOn && C.sweep) {
+    // the workbench slider runs across the whole model as it is posed now, leaving a 3% sliver at 100%
+    sweepBox.makeEmpty();
+    for (const pt of model.parts) if (pt.obj.visible) sweepBox.union(partBox.setFromObject(pt.obj));
+    tmp.copy(C.n).applyQuaternion(model.root.quaternion);
+    let d0 = Infinity, d1 = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      const d = tmp.dot(corner.set(i & 1 ? sweepBox.max.x : sweepBox.min.x, i & 2 ? sweepBox.max.y : sweepBox.min.y, i & 4 ? sweepBox.max.z : sweepBox.min.z));
+      d0 = Math.min(d0, d); d1 = Math.max(d1, d);
+    }
+    cutAt = -lerp(d0 - 2, d1 - 0.03 * (d1 - d0), clamp(cur.s));
+  }
+  clip.normal.copy(C.n).applyQuaternion(model.root.quaternion);
+  clip.constant = !sOn ? 1e5 : cutAt != null ? cutAt : lerp(C.c0, C.c1, ease(clamp(cur.s)));
+  // only parts the plane actually crosses draw a cap
+  const capsOn = sOn && w < 0.5;
+  if (capsOn) {
+    clip.coplanarPoint(capPlane.position);
+    capPlane.lookAt(tmp.copy(capPlane.position).sub(clip.normal));
+    capPlane.updateMatrixWorld(true);
+    model.root.updateMatrixWorld(true);
+  }
+  for (const c of model.caps) {
+    const on = capsOn && c.mesh.visible && boxNow.copy(c.mesh.geometry.boundingBox).applyMatrix4(c.mesh.matrixWorld).intersectsPlane(clip);
+    c.back.visible = c.front.visible = c.face.visible = on;
+  }
+
+  renderer.render(scene, camera);
+
+  // detail markers, pinned to the cut face
+  const mo = model.detail ? clamp((cur.dt - 0.6) / 0.35) : 0;
+  marksEl.style.opacity = mo.toFixed(3);
+  if (mo > 0) {
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const pts = markEls.map((el, i) => {
+      model.root.localToWorld(tmp.copy(model.detail.notes[i].p)).project(camera);
+      return { el, x: (tmp.x + 1) / 2 * W, y: (1 - tmp.y) / 2 * H };
+    });
+    // the numbers sit in one column right of the features, at least 30 px apart, keeping their order top to bottom
+    const right = new V3().setFromMatrixColumn(camera.matrixWorld, 0);
+    const edge = model.root.localToWorld(tmp.copy(model.detail.target)).addScaledVector(right, model.detail.col).project(camera);
+    const colX = Math.min(W - 24, Math.max((edge.x + 1) / 2 * W, Math.max(...pts.map(q => q.x)) + 30));
+    const order = [...pts].sort((a, b) => a.y - b.y);
+    let last = -1e9;
+    order.forEach(q => { q.ny = Math.max(q.y, last + 30); last = q.ny; });
+    const over = last - (H - 20);
+    if (over > 0) order.forEach(q => { q.ny -= over; });
+    pts.forEach(q => {
+      q.el.style.transform = `translate(${colX.toFixed(1)}px,${q.ny.toFixed(1)}px)`;
+      q.el.line.setAttribute('x1', q.x.toFixed(1)); q.el.line.setAttribute('y1', q.y.toFixed(1));
+      q.el.line.setAttribute('x2', (colX - 12).toFixed(1)); q.el.line.setAttribute('y2', q.ny.toFixed(1));
+      q.el.dot.setAttribute('cx', q.x.toFixed(1)); q.el.dot.setAttribute('cy', q.y.toFixed(1));
+    });
+  }
+
+  // hover (mouse) follows the moving parts; a tapped card closes once the reader scrolls on
+  if (pointer && !dragging) {
+    const key = `${pointer.x},${pointer.y},${cur.e.toFixed(3)},${camera.position.x.toFixed(2)},${camera.position.z.toFixed(2)},${cur.d.toFixed(1)},${cur.s.toFixed(3)}`;
+    if (key !== pickKey) { pickKey = key; const pt = pickAt(pointer.x, pointer.y); setHover(pt); showInfo(pt, pointer.x, pointer.y); }
+  } else if (tapped && Math.abs(p - tapped.p) > 0.15) { tapped = null; setHover(null); showInfo(null); }
+
+  const a = Math.round(p);
+  if (a !== activeStep) {
+    activeStep = a;
+    setTitle(a);
+    userOrbit = false;
+    stage.classList.toggle('later', a > 0);
+    zoom.fT = 1; zoom.panT.set(0, 0, 0);
+    railBtns.forEach((b, i) => { if (i === a) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  }
+}
+requestAnimationFrame(frame);
+
+railBtns.forEach(b => b.addEventListener('click', () => {
+  const y = scrollY + story.getBoundingClientRect().top + Number(b.dataset.i) * stepH();
+  scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+}));
+
+/* ---------- workbench controls ---------- */
+const ex = $('#ex'), sc = $('#sc');
+ex.addEventListener('input', () => { user.e = ex.value / 100; $('#exo').textContent = ex.value + '%'; });
+sc.addEventListener('input', () => { user.s = sc.value / 100; $('#sco').textContent = sc.value + '%'; });
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  user.w = Number(b.dataset.w);
+  document.querySelectorAll('.seg button').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+}));
+
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+const status = $('#status'), resetBtn = $('#reset'), drop = $('#drop');
+let homeBuf = null, homeName = '';
+/* The model ships sealed (AES-GCM, see tools/seal-model.cjs) so the file on its own is not a usable GLB.
+   This only stops casual downloading: the key has to be in the page for the page to draw the model. */
+const SEAL_KEY = 'VCh8pbEBmw4mCXHo6CQP5ENLtoPTbax7oNUd/77RyKs=';
+async function unseal(buf) {
+  const b = new Uint8Array(buf);
+  const magic = String.fromCharCode(...b.subarray(0, 4));
+  if (magic === 'glTF') return buf;
+  if (magic !== 'LABS') throw new Error('not a model file');
+  if (!crypto.subtle) throw new Error('this page needs HTTPS to open the model');
+  const k = await crypto.subtle.importKey('raw', Uint8Array.from(atob(SEAL_KEY), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(4, 16) }, k, b.subarray(16));
+}
+function failed(what) {
+  $('.wait-msg p').textContent = `Couldn't load ${what}. Reload the page to try again.`;
+}
+function loadBuffer(buf, name, home = false) {
+  if (!home) status.textContent = `Reading ${name}…`;
+  loader.parse(buf, '', gltf => {
+    const m = fromGLTF(gltf.scene);
+    m.isHome = home;
+    if (!m.parts.length) { status.textContent = `${name} has no meshes to show.`; return; }
+    useModel(measure(m));
+    if (home) { status.textContent = ''; return; }
+    const n = m.parts.length, merged = n < 4 || m.parts.some(p => p.obj.isInstancedMesh);
+    status.textContent = `${name}: ${n} part${n === 1 ? '' : 's'}.` + (merged ? ' That few usually means meshes were merged or instanced on export.' : '');
+    resetBtn.hidden = !homeBuf;
+  }, err => { status.textContent = `Couldn't read ${name}: ${err.message || err}`; if (!model) failed(name); });
+}
+function takeFile(f) {
+  if (!f) return;
+  if (!/\.glb$/i.test(f.name)) { status.textContent = 'That isn’t a .glb file. Export as glTF binary (.glb) and try again.'; return; }
+  f.arrayBuffer().then(b => loadBuffer(b, f.name));
+}
+$('#file').addEventListener('change', e => takeFile(e.target.files[0]));
+resetBtn.addEventListener('click', () => { if (homeBuf) loadBuffer(homeBuf.slice(0), homeName, true); status.textContent = ''; resetBtn.hidden = true; });
+addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) drop.classList.remove('over'); });
+addEventListener('drop', e => {
+  e.preventDefault(); drop.classList.remove('over');
+  takeFile(e.dataTransfer.files[0]);
+  $('#bench').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
+});
+// a .json model is {"glb": "<base64>"}: the same GLB wrapped for hosts that only serve web types
+// Public page: only its own model loads. No ?model= override, so a crafted link
+// (for example ?model=//other.host/x.bin) can't show someone else's file here.
+const q = defaultModel;
+if (q && /^\/?[\w\-./]+\.(glb|json|bin)$/.test(q) && !q.includes('..')) {
+  fetch(q).then(r => { if (!r.ok) throw new Error(r.status); return q.endsWith('.json') ? r.json().then(j => Uint8Array.from(atob(j.glb), c => c.charCodeAt(0)).buffer) : r.arrayBuffer(); })
+    .then(unseal)
+    .then(b => { homeBuf = b.slice(0); homeName = 'the ARC 40M'; loadBuffer(b, homeName, true); })
+    .catch(e => { status.textContent = `Couldn't load the model (${e.message}).`; failed(`the model (${e.message})`); });
+} else failed('the model: no model is set for this page');
+}
+</script>
+</body>
+</html>

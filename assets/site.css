@@ -620,3 +620,26 @@ footer a:hover{color:var(--accent);}
   a{color:#000;}
   .exp-item,.proj{page-break-inside:avoid;}
 }
+
+/* ── PROJECT PAGES (v1.5.0) ─────────────────────────────────────────
+   Each engineering project has its own page with previous/next links,
+   so visitors can flip through the work without hiding any of it on
+   the index. Links, not scroll-jacking: native navigation only. */
+.proj-thumb{display:block;margin:0 0 1rem;max-width:560px;border:1px solid var(--border);overflow:hidden;}
+.proj-thumb img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;transition:transform .5s cubic-bezier(.16,1,.3,1);}
+.proj:hover .proj-thumb img{transform:scale(1.02);}
+.proj-link{color:inherit;text-decoration:none;}
+.proj-link:hover,.proj-link:focus-visible{color:var(--accent);}
+.proj-go{display:inline-block;text-decoration:none;}
+.visually-hidden-dup{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.ph-title-proj{font-size:clamp(2.4rem,7vw,5.5rem);}
+.projnav{display:flex;justify-content:space-between;gap:1rem;padding:2rem var(--pad);border-top:1px solid var(--border);}
+.projnav a{display:grid;gap:.35rem;text-decoration:none;max-width:48%;}
+.projnav .pn-next{text-align:right;margin-left:auto;}
+.pn-lbl{font-size:var(--micro);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+.pn-ttl{font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(1.2rem,3vw,1.8rem);line-height:1.15;color:var(--text);}
+.projnav a:hover .pn-ttl,.projnav a:focus-visible .pn-ttl{color:var(--accent);}
+@media (max-width:600px){ .projnav{flex-direction:column;} .projnav a{max-width:100%;} .projnav .pn-next{text-align:left;margin-left:0;} }
+.proj-cta{margin:.2rem 0 0;}
+a.nsec{color:inherit;text-decoration:none;}
+a.nsec:hover,a.nsec:focus-visible{color:var(--accent);}
