@@ -679,3 +679,10 @@ a.nsec:hover,a.nsec:focus-visible{color:var(--accent);}
 }
 .proj.has-thumb .proj-thumb:not(.proj-thumb-cut){max-width:430px;margin-left:auto;}
 @media (max-width:1000px){ .proj.has-thumb .proj-thumb:not(.proj-thumb-cut){margin-left:0;} }
+
+/* Engineering cards: the right side mirrors the left (an empty column the width
+   of the number column), so text and images sit with equal room on both sides. */
+@media (min-width:1001px){
+  .projects > .proj{grid-template-columns:72px minmax(0,1fr) 150px 72px;}
+  .projects > .proj.has-thumb{grid-template-columns:72px minmax(0,1fr) minmax(240px,34%) 72px;}
+}
