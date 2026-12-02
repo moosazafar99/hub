@@ -6,7 +6,7 @@
 <title>ARC 40M Probe Holder — Moosa Zafar</title>
 <meta name="lab-model" content="model.bin">
 <link rel="canonical" href="https://moosazafar.com/engineering/arc-40m/">
-<meta name="theme-color" content="#050504" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f2efe8" media="(prefers-color-scheme: light)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Moosa Zafar">
@@ -19,17 +19,18 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="The ARC 40M magnetic probe holder taken apart on scroll: how the springs carry the wedge, the design decisions behind the redesign, and a section through the wheel fits.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;1,400&family=Syne:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: an engineering lab page that sits beside moosazafar.com
    IDEA a CAD viewport you operate by scrolling: assembly, explode, wireframe, section, then hands-on
    PICTURE the probe-holder assembly in WebGL, full-bleed and sticky, with callouts pinned to parts
-   COLOUR the site's own: near-black ground, cream ink, brass accent for cut faces and the active chapter
-   TYPE Cormorant (display) + Syne (text), as on the rest of the site
+   COLOUR the site's own: charcoal ground, off-white ink, brass accent for cut faces and the active chapter
+   TYPE Cormorant (display) + IBM Plex Sans (text), as on the rest of the site
    LAYOUT laptop: model fills the screen, chapter card on the left, chapter rail on the right; phone: model above, card along the bottom */
-:root{color-scheme:light dark;--bg:light-dark(#f2efe8,#050504);--ink:light-dark(#0c0b09,#ede8df);--muted:light-dark(#57544e,#a39c8e);--line:light-dark(#d5d0c6,#2e2b25);--accent:light-dark(#7d5f2e,#c9a96e);--panel:light-dark(rgba(242,239,232,.92),rgba(8,8,7,.86));--code:light-dark(#e6e1d6,#14130f);--serif:'Cormorant',Georgia,'Times New Roman',serif;--sans:'Syne',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;--gut:max(5vw,16px,env(safe-area-inset-left,0px))}
+/* Self-hosted fonts, the same files and rules as assets/site.css (this page doesn't load site.css). */
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:100 700;font-display:swap;src:url(/assets/fonts/ibm-plex-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Cormorant';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Cormorant';font-style:italic;font-weight:300 700;font-display:swap;src:url(/assets/fonts/cormorant-italic-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;--bg:light-dark(#f2efe8,#121110);--ink:light-dark(#0c0b09,#e6e0d4);--muted:light-dark(#57544e,#a39c8e);--line:light-dark(#d5d0c6,#302c26);--accent:light-dark(#7d5f2e,#c9a96e);--panel:light-dark(rgba(242,239,232,.92),rgba(18,17,16,.88));--code:light-dark(#e6e1d6,#1a1916);--serif:'Cormorant',Georgia,'Times New Roman',serif;--sans:'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;--gut:max(5vw,16px,env(safe-area-inset-left,0px))}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}

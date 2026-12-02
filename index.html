@@ -8,7 +8,7 @@
 <meta name="description" content="Moosa Zafar is a mechanical design engineer (E.I.T.) at AECOM in Edmonton, Alberta, working on HVAC, hydronic and building-controls design for water-treatment and transit infrastructure.">
 <meta name="author" content="Moosa Zafar">
 <link rel="canonical" href="https://moosazafar.com/">
-<meta name="theme-color" content="#050504" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f2efe8" media="(prefers-color-scheme: light)">
 
 <!-- Link previews (LinkedIn, iMessage, Slack, X). Without these a shared
@@ -30,20 +30,20 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;1,300;1,400&family=Syne:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=1.5.0">
+<!-- Fonts are self-hosted (see site.css). Not preloaded: measured on a
+     throttled phone, a preload competed with the stylesheet and the
+     portrait and painted the page ~0.3 s later. -->
+<link rel="stylesheet" href="/assets/site.css?v=1.6.0">
 
 <script>
-  /* Bootstrap. Runs before paint so the intro is not a flash of
-     unstyled content, but carries its own failsafe: if assets/site.js
-     never arrives, this forces the page to its final visible state.
-     The previous build had no such guard — a script error left
-     #page at opacity:0 and the site looked completely blank. */
+  /* Bootstrap. Runs before paint. There is no preloader any more: the
+     page shows on first paint. The failsafe stays for the scroll
+     reveals, which hide content until site.js marks it visible — if
+     assets/site.js never arrives, this forces every element to its
+     final visible state. */
   (function () {
     var d = document.documentElement;
-    d.className += ' js loading';
+    d.className += ' js';
 
     // Pin-and-fade the portrait on phones. Set here rather than in
     // site.js so the hero reserves the right space on the first paint
@@ -57,7 +57,6 @@
 
     setTimeout(function () {
       if (!window.__siteReady) {
-        d.classList.remove('loading', 'done');
         // Without site.js nothing drives the fade, so a pinned photo
         // would sit behind the whole page at full opacity.
         d.classList.remove('photo-fade');
@@ -65,6 +64,13 @@
       }
     }, 2500);
   })();
+</script>
+
+<!-- Instant section pages: Chromium browsers prerender a section page as
+     soon as its link is hovered or pressed. Others ignore this block;
+     site.js gives them a plain prefetch once the page has loaded. -->
+<script type="speculationrules">
+{"prerender":[{"source":"list","urls":["/engineering/","/design/"],"eagerness":"moderate"}]}
 </script>
 </head>
 
@@ -77,23 +83,19 @@
 <div class="cm tl" aria-hidden="true"></div><div class="cm tr" aria-hidden="true"></div>
 <div class="cm bl" aria-hidden="true"></div><div class="cm br" aria-hidden="true"></div>
 
-<div id="pre" aria-hidden="true">
-  <p class="plbl">Loading</p>
-  <div id="pbarw"><div id="pbar"></div></div>
-</div>
-
 <div id="page">
 
+  <!-- The two sections lead the nav (they used to be a clock and a date).
+       Photography is deliberately NOT linked anywhere on the site: it is a
+       standalone page that points at the Instagram accounts. -->
   <nav aria-label="Primary">
     <span class="nlogo">Moosa Zafar</span>
     <ul class="nr">
-      <li class="nstatus"><span class="ndot" aria-hidden="true"></span>P.Eng. in progress</li>
+      <li class="nsect"><a href="/engineering/" class="nlink">Engineering</a></li>
+      <li class="nsect"><a href="/design/" class="nlink">Design &amp; Making</a></li>
       <li class="ndiv" aria-hidden="true"></li>
-      <li class="nclk" id="clk" aria-hidden="true">--:--</li>
-      <li class="nloc">Edmonton, AB</li>
-      <li class="ndiv" aria-hidden="true"></li>
+      <li><a href="/Moosa-Zafar-Resume.pdf" class="nlink">Résumé ↓</a></li>
       <li><a href="https://www.linkedin.com/in/mmoosazafar" class="nlink" target="_blank" rel="noopener">LinkedIn ↗</a></li>
-      <li><a href="/Moosa-Zafar-Resume.pdf" class="nlink">CV ↓</a></li>
     </ul>
   </nav>
 
@@ -117,23 +119,18 @@
         </picture>
       </div>
 
-      <p class="hmeta">
-        <span>Engineer · Photographer · Maker</span>
-        <span id="dstr"></span>
-      </p>
+      <p class="hmeta">Engineer · Photographer · Maker</p>
 
       <h1 class="hname" id="hname" aria-label="Moosa Zafar">
         <span class="hrow"><span class="hspan">MOOSA <em>ZAFAR</em></span></span>
       </h1>
-      <div class="hline" id="hline" aria-hidden="true"></div>
+      <div class="hline" aria-hidden="true"></div>
 
       <div class="hbot">
         <p class="hbio">
-          <strong>Mechanical design engineer (E.I.T.)</strong> at AECOM in Edmonton —
-          HVAC, hydronic and building-controls work for water-treatment and transit
-          infrastructure, from the Northwest Territories to Washington State.
-          I started in bridge inspection, and I still build the tool when the
-          spreadsheet stops being enough.
+          <strong>Mechanical design engineer (E.I.T.)</strong> at AECOM in Edmonton:
+          HVAC, hydronic and controls work for water and transit projects.
+          I build the tool when the spreadsheet stops being enough.
         </p>
 
         <div class="hstats">
@@ -145,364 +142,163 @@
       </div>
     </section>
 
-    <div class="tkr" aria-hidden="true">
-      <div class="tkri" id="tkri"
-           data-items="Engineering|Design &amp; Making|MEP &amp; HVAC|Prototyping|Edmonton AB|P.Eng. in progress"></div>
-    </div>
-
-    <!-- Root-relative hrefs. These were `../engineering/` etc. before, which
-         resolved off the site root and returned 404 on every one.
-
-         Photography is deliberately NOT listed here. It lives as a standalone
-         page that points at the Instagram accounts, kept off the main page so
-         this reads as an engineering portfolio. -->
-    <nav class="ints" aria-label="Sections">
-      <a class="int" href="/engineering/">
-        <span class="iswp" aria-hidden="true"></span>
-        <span class="in">01</span>
-        <span class="it">Engineering</span>
-        <span class="isub">Design tools, HVAC calculations, hardware.</span>
-        <span class="iarr" aria-hidden="true">↗</span>
+    <!-- ── SECTION CARDS ───────────────────────────────────────────
+         Inside the first screen on phones and laptops. Root-relative
+         hrefs: `../engineering/` once resolved off the site root and
+         404'd. The images are decorative (alt=""): the card's text names
+         the section. Their view-transition names (see site.css) let a
+         section page that gives its hero the same name morph from here.
+         ─────────────────────────────────────────────────────────────── -->
+    <nav class="entry" aria-label="Sections">
+      <a class="ecard" href="/engineering/">
+        <span class="ecard-txt">
+          <span class="ecard-n">01</span>
+          <span class="ecard-t">Engineering</span>
+          <span class="ecard-s">3D probe holder, HVAC and bridge tools.</span>
+        </span>
+        <span class="ecard-img vt-eng"><img src="/images/arc-40m.webp" alt="" width="639" height="829" loading="lazy" fetchpriority="low" decoding="async"></span>
+        <span class="ecard-arr" aria-hidden="true">↗</span>
       </a>
-      <a class="int" href="/design/">
-        <span class="iswp" aria-hidden="true"></span>
-        <span class="in">02</span>
-        <span class="it">Design &amp; Making</span>
-        <span class="isub">Printed parts, fixtures, physical objects.</span>
-        <span class="iarr" aria-hidden="true">↗</span>
+      <a class="ecard" href="/design/">
+        <span class="ecard-txt">
+          <span class="ecard-n">02</span>
+          <span class="ecard-t">Design &amp; Making</span>
+          <span class="ecard-s">Lamps, fixtures and printed parts.</span>
+        </span>
+        <span class="ecard-img vt-design"><img src="/images/shade-flames.webp" alt="" width="533" height="830" loading="lazy" fetchpriority="low" decoding="async"><span class="ecard-tag">In progress</span></span>
+        <span class="ecard-arr" aria-hidden="true">↗</span>
       </a>
     </nav>
 
     <!-- ── SELECTED PROJECTS ─────────────────────────────────────────
-         Public-facing summaries only: project, place, facility type and
-         the kind of work done. No client correspondence, document numbers,
+         Public-facing summaries only: project, place, years and the kind
+         of work done. No client correspondence, document numbers,
          colleague names or inspection findings belong on this page.
          Wording follows the same standard as the P.Eng. experience
          record: work is described as support, calculation or first-pass
          review under senior engineering review, never as sole design.
          ─────────────────────────────────────────────────────────────── -->
-    <section class="proj-section" aria-labelledby="proj-h">
+    <section class="psec" aria-labelledby="proj-h">
       <div class="sec-hd">
-        <h2 class="sec-eyebrow" id="proj-h">Selected Projects</h2>
-        <p class="sec-title">What I've worked on</p>
+        <h2 class="sec-h" id="proj-h">Selected projects</h2>
+        <p class="sec-sub">With AECOM project teams, under senior engineering review.</p>
       </div>
-      <p class="sec-note">
-        Delivered as part of AECOM project teams, under senior engineering review.
+
+      <div class="pgrid">
+        <article class="pcard">
+          <p class="pcard-m">Yellowknife, NT · 2024 – present</p>
+          <h3 class="pcard-t">Giant Mine Remediation — Water Treatment Plant</h3>
+          <p class="pcard-d">Mechanical support from design revisions through construction.</p>
+          <ul class="pcard-b">
+            <li>HVAC and hydronic model revisions</li>
+            <li>Propane line sizing to CSA B149</li>
+            <li>First-pass submittal review</li>
+          </ul>
+        </article>
+
+        <article class="pcard">
+          <p class="pcard-m">Edmonton, AB · 2024 – present</p>
+          <h3 class="pcard-t">Capital Line South LRT Extension</h3>
+          <p class="pcard-d">HVAC support for three utility complexes and a traction power substation.</p>
+          <ul class="pcard-b">
+            <li>Duct and fan static-pressure calculations</li>
+            <li>BMS I/O lists for all four buildings</li>
+            <li>First-pass equipment submittal review</li>
+          </ul>
+        </article>
+
+        <article class="pcard">
+          <p class="pcard-m">Fort Smith, NT · 2024 – present</p>
+          <h3 class="pcard-t">Fort Smith Raw Water Intake &amp; Main Lift Station</h3>
+          <p class="pcard-d">Rehabilitation of both facilities for a northern town.</p>
+          <ul class="pcard-b">
+            <li>Ventilation and cooling calculations</li>
+            <li>Potable-water review to NSF/ANSI 61 and 372</li>
+            <li>Controls submittal review</li>
+          </ul>
+        </article>
+
+        <article class="pcard">
+          <p class="pcard-m">Washington State · 2026 – present</p>
+          <h3 class="pcard-t">I-405 Brickyard to SR 527 — Bus Rapid Transit Stations</h3>
+          <p class="pcard-d">Mechanical construction support for the stations.</p>
+          <ul class="pcard-b">
+            <li>RFI and submittal tracking</li>
+            <li>Duct static-pressure calculation</li>
+            <li>Gas-detection specification for R-32</li>
+          </ul>
+        </article>
+
+        <article class="pcard">
+          <p class="pcard-m">Edmonton and Alberta · 2023 – 2025</p>
+          <h3 class="pcard-t">Bridge Inspection Programs</h3>
+          <p class="pcard-d">Steel and concrete bridges, for municipal and provincial owners.</p>
+          <ul class="pcard-b">
+            <li>Ultrasonic thickness testing</li>
+            <li>Confined-space and under-bridge access</li>
+            <li>Lead on-site inspector, 2025 Low Level Bridge rehabilitation</li>
+          </ul>
+        </article>
+
+        <a class="pcard pcard-link" href="/engineering/">
+          <span class="pcard-m">On the Engineering page</span>
+          <span class="pcard-t">Tools I've built</span>
+          <span class="pcard-d">A duct calculator, bridge data tools and a probe holder in 3D.</span>
+          <span class="pcard-go" aria-hidden="true">Engineering ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="xsec" aria-labelledby="work-h">
+      <div class="sec-hd">
+        <h2 class="sec-h" id="work-h">Experience</h2>
+      </div>
+      <ol class="tl">
+        <li class="tl-i">
+          <p class="tl-when"><time datetime="2025-01">Jan 2025</time> – present</p>
+          <div>
+            <h3 class="tl-role">Mechanical Design Engineer, E.I.T.</h3>
+            <p class="tl-co">AECOM · Edmonton, AB</p>
+            <p class="tl-d">Design and construction support under senior engineering review: calculations, Revit models, BMS lists and first-pass submittal reviews.</p>
+          </div>
+          <p class="tl-fact"><b>4</b> infrastructure projects, NWT to Washington</p>
+        </li>
+        <li class="tl-i">
+          <p class="tl-when"><time datetime="2023-07">Jul 2023</time> – <time datetime="2024-12">Dec 2024</time></p>
+          <div>
+            <h3 class="tl-role">Structures &amp; Inspection Engineer, E.I.T.</h3>
+            <p class="tl-co">AECOM · Edmonton, AB</p>
+            <p class="tl-d">Bridge and sign-structure inspection and reporting. Built Excel VBA tools that turn field data into reports, saving over 100 hours a year.</p>
+          </div>
+          <p class="tl-fact"><b>350+</b> overhead sign structures</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="edu" aria-labelledby="edu-h">
+      <h2 class="sec-eyebrow" id="edu-h">Education</h2>
+      <p class="edu-line">
+        <strong>B.Sc. Mechanical Engineering</strong>, University of Alberta, 2023<span class="dot" aria-hidden="true">·</span>E.I.T. with APEGA, P.Eng. in progress
       </p>
-
-      <article class="proj">
-        <p class="proj-num">01</p>
-        <div class="proj-body">
-          <h3 class="proj-title">Giant Mine Remediation — Water Treatment Plant</h3>
-          <p class="proj-desc">
-            Mechanical support for the water treatment plant at the Giant Mine
-            remediation site, from design revisions through construction. HVAC and
-            hydronic model and drawing revisions, fan static-pressure checks, propane
-            line sizing to CSA B149, first-pass review of contractor submittals, and
-            the quality records behind each issued package.
-          </p>
-          <ul class="proj-tags">
-            <li class="tag">HVAC</li>
-            <li class="tag">Hydronics</li>
-            <li class="tag">CSA B149</li>
-            <li class="tag">Revit</li>
-            <li class="tag">Construction support</li>
-          </ul>
-        </div>
-        <div class="proj-right">
-          <p class="proj-year">2024 – present</p>
-          <p class="proj-role">Yellowknife, NT</p>
-        </div>
-      </article>
-
-      <article class="proj">
-        <p class="proj-num">02</p>
-        <div class="proj-body">
-          <h3 class="proj-title">Capital Line South LRT Extension</h3>
-          <p class="proj-desc">
-            HVAC design and construction support for four facilities on Edmonton's
-            LRT extension: three utility complexes and a traction power substation.
-            Duct and fan static-pressure calculations, building-management-system
-            input/output lists coordinated across all four buildings, drawing
-            packages, and first-pass review of air handlers, condensers, heaters,
-            louvers and hydronic equipment.
-          </p>
-          <ul class="proj-tags">
-            <li class="tag">HVAC</li>
-            <li class="tag">BMS &amp; controls</li>
-            <li class="tag">ESP calculations</li>
-            <li class="tag">Submittal review</li>
-          </ul>
-        </div>
-        <div class="proj-right">
-          <p class="proj-year">2024 – present</p>
-          <p class="proj-role">Edmonton, AB</p>
-        </div>
-      </article>
-
-      <article class="proj">
-        <p class="proj-num">03</p>
-        <div class="proj-body">
-          <h3 class="proj-title">Fort Smith Raw Water Intake &amp; Main Lift Station</h3>
-          <p class="proj-desc">
-            Rehabilitation of a northern town's raw water intake and main sewage
-            lift station. Ventilation and cooling calculations, review of hydronic
-            equipment for potable-water service against NSF/ANSI 61 and 372, and
-            review of the controls submittals.
-          </p>
-          <ul class="proj-tags">
-            <li class="tag">Ventilation</li>
-            <li class="tag">Hydronics</li>
-            <li class="tag">NSF/ANSI 61</li>
-            <li class="tag">Controls review</li>
-            <li class="tag">Cold climate</li>
-          </ul>
-        </div>
-        <div class="proj-right">
-          <p class="proj-year">2024 – present</p>
-          <p class="proj-role">Fort Smith, NT</p>
-        </div>
-      </article>
-
-      <article class="proj">
-        <p class="proj-num">04</p>
-        <div class="proj-body">
-          <h3 class="proj-title">I-405 Brickyard to SR 527 — Bus Rapid Transit Stations</h3>
-          <p class="proj-desc">
-            Mechanical construction support for bus rapid transit stations on the
-            I-405 corridor. Tracking mechanical RFIs and submittals, a duct
-            static-pressure calculation, building-management-system interfaces, and
-            specification work for refrigerant gas detection after the project
-            changed to R-32.
-          </p>
-          <ul class="proj-tags">
-            <li class="tag">Construction administration</li>
-            <li class="tag">R-32 gas detection</li>
-            <li class="tag">BMS</li>
-            <li class="tag">Specifications</li>
-          </ul>
-        </div>
-        <div class="proj-right">
-          <p class="proj-year">2026 – present</p>
-          <p class="proj-role">Washington State</p>
-        </div>
-      </article>
-
-      <article class="proj">
-        <p class="proj-num">05</p>
-        <div class="proj-body">
-          <h3 class="proj-title">Bridge Inspection Programs</h3>
-          <p class="proj-desc">
-            Field inspection and reporting on steel and concrete bridges for
-            municipal and provincial owners: visual inspection, ultrasonic
-            thickness testing, magnetic-particle inspection support, and
-            confined-space and under-bridge access work. Lead on-site inspector
-            for the inspection work during the 2025 Low Level Bridge rehabilitation.
-          </p>
-          <ul class="proj-tags">
-            <li class="tag">Inspection</li>
-            <li class="tag">UT testing</li>
-            <li class="tag">Reporting</li>
-            <li class="tag">Excel VBA</li>
-          </ul>
-        </div>
-        <div class="proj-right">
-          <p class="proj-year">2023 – 2025</p>
-          <p class="proj-role">Edmonton &amp; Alberta</p>
-        </div>
-      </article>
     </section>
 
-    <section class="exp-section" aria-labelledby="work-h">
+    <section class="tsec" aria-labelledby="tools-h">
       <div class="sec-hd">
-        <h2 class="sec-eyebrow" id="work-h">Work Experience</h2>
-        <p class="sec-title">Where I've worked</p>
+        <h2 class="sec-h" id="tools-h">Tools and credentials</h2>
       </div>
-
-      <article class="exp-item">
-        <p class="exp-date"><time datetime="2025-01">Jan 2025</time><br>Present</p>
-        <div class="exp-body">
-          <h3 class="exp-role">Mechanical Design Engineer, E.I.T.</h3>
-          <p class="exp-company">AECOM <span>· Edmonton, AB</span></p>
-          <p class="exp-desc">
-            HVAC, hydronic and building-controls design and construction support for
-            water-treatment and transit projects. Calculations for fan static
-            pressure, heat rejection, cooling loads and gas pipe sizing; Revit models
-            and drawing packages; BMS input/output lists and control sequences; and
-            first-pass review of contractor submittals and RFIs.
-          </p>
-          <p class="exp-desc">
-            All of it is carried out under senior engineering review, with the checks
-            and quality records kept for each issue — the working method behind my
-            P.Eng. experience record.
-          </p>
-          <ul class="exp-tags">
-            <li class="exp-tag">HVAC / MEP</li>
-            <li class="exp-tag">BMS &amp; controls</li>
-            <li class="exp-tag">Revit</li>
-            <li class="exp-tag">HAP</li>
-            <li class="exp-tag">Construction support</li>
-          </ul>
-        </div>
-        <div class="exp-right">
-          <dl class="exp-facts">
-            <div><dt>4</dt><dd>infrastructure projects, NWT to Washington</dd></div>
-            <div><dt>4</dt><dd>LRT buildings on one coordinated BMS point set</dd></div>
-          </dl>
-        </div>
-      </article>
-
-      <article class="exp-item">
-        <p class="exp-date"><time datetime="2023-07">Jul 2023</time><br><time datetime="2024-12">Dec 2024</time></p>
-        <div class="exp-body">
-          <h3 class="exp-role">Structures &amp; Inspection Engineer, E.I.T.</h3>
-          <p class="exp-company">AECOM <span>· Edmonton, AB</span></p>
-          <p class="exp-desc">
-            Inspected steel and concrete bridges and overhead sign structures —
-            visual and weld inspection, ultrasonic thickness testing, corrosion and
-            section-loss measurement — and prepared the inspection reports for
-            senior review. Worked from snoopers, platforms and manlifts, and inside
-            confined spaces.
-          </p>
-          <p class="exp-desc">
-            Built the Excel VBA tools that captured field measurements and generated
-            reports and inventories for 350+ overhead sign structures, removing
-            over 100 hours of manual data entry a year. Returned
-            in 2025 as lead on-site inspector for a bridge rehabilitation.
-          </p>
-          <ul class="exp-tags">
-            <li class="exp-tag">Inspection</li>
-            <li class="exp-tag">UT testing</li>
-            <li class="exp-tag">Excel VBA</li>
-            <li class="exp-tag">Reporting</li>
-          </ul>
-        </div>
-        <div class="exp-right">
-          <dl class="exp-facts">
-            <div><dt>350+</dt><dd>overhead sign structures inspected and reported</dd></div>
-            <div><dt>2025</dt><dd>lead on-site inspector, bridge rehabilitation</dd></div>
-          </dl>
-        </div>
-      </article>
-    </section>
-
-    <section class="exp-section" aria-labelledby="edu-h">
-      <div class="sec-hd">
-        <h2 class="sec-eyebrow" id="edu-h">Education &amp; Registration</h2>
-        <p class="sec-title">Training and licence</p>
-      </div>
-
-      <article class="exp-item">
-        <p class="exp-date">Current</p>
-        <div class="exp-body">
-          <h3 class="exp-role">Engineer-in-Training (E.I.T.)</h3>
-          <p class="exp-company">APEGA <span>· Alberta</span></p>
-          <p class="exp-desc">
-            Registered member-in-training, building the experience record for
-            professional (P.Eng.) registration.
-          </p>
-        </div>
-        <div class="exp-right">
-          <span class="exp-type">P.Eng. in progress</span>
-        </div>
-      </article>
-
-      <article class="exp-item">
-        <p class="exp-date"><time datetime="2023">2023</time></p>
-        <div class="exp-body">
-          <h3 class="exp-role">B.Sc. Mechanical Engineering</h3>
-          <p class="exp-company">University of Alberta <span>· Edmonton, AB</span></p>
-        </div>
-        <div class="exp-right">
-          <span class="exp-type">Degree</span>
-        </div>
-      </article>
-    </section>
-
-    <section class="tools-section" aria-labelledby="tools-h">
-      <div class="sec-hd">
-        <h2 class="sec-eyebrow" id="tools-h">Tools &amp; Credentials</h2>
-        <p class="sec-title">What I work with</p>
-      </div>
-      <div class="tools-body">
-        <div class="tool-cat">
-          <h3 class="tool-cat-label">Design &amp; Analysis</h3>
-          <ul class="tool-chips">
-            <li class="chip"><span>HVAC / MEP design</span></li>
-            <li class="chip"><span>Duct &amp; pipe sizing</span></li>
-            <li class="chip"><span>ESP &amp; pump head</span></li>
-            <li class="chip"><span>Heat loss</span></li>
-            <li class="chip"><span>Infiltration</span></li>
-            <li class="chip"><span>HAP</span></li>
-            <li class="chip"><span>Psychrometrics</span></li>
-            <li class="chip"><span>FEA</span></li>
-            <li class="chip"><span>ANSYS CFD</span></li>
-          </ul>
-        </div>
-        <div class="tool-cat">
-          <h3 class="tool-cat-label">Codes &amp; Standards</h3>
-          <ul class="tool-chips">
-            <li class="chip"><span>ASHRAE 62.1 / 90.1</span></li>
-            <li class="chip"><span>SMACNA</span></li>
-            <li class="chip"><span>NBC</span></li>
-            <li class="chip"><span>NFPA 30 / 54</span></li>
-            <li class="chip"><span>CSA B149.1</span></li>
-            <li class="chip"><span>ASME B31.3</span></li>
-            <li class="chip"><span>ASME Section VIII</span></li>
-            <li class="chip"><span>ASHRAE 15</span></li>
-            <li class="chip"><span>NSF/ANSI 61 / 372</span></li>
-          </ul>
-        </div>
-        <div class="tool-cat">
-          <h3 class="tool-cat-label">Controls &amp; BMS</h3>
-          <ul class="tool-chips">
-            <li class="chip"><span>BMS I/O lists</span></li>
-            <li class="chip"><span>Sequences of operation</span></li>
-            <li class="chip"><span>BACnet integration</span></li>
-            <li class="chip"><span>Gas detection</span></li>
-            <li class="chip"><span>Controls submittal review</span></li>
-          </ul>
-        </div>
-        <div class="tool-cat">
-          <h3 class="tool-cat-label">Software</h3>
-          <ul class="tool-chips">
-            <li class="chip"><span>Revit</span></li>
-            <li class="chip"><span>AutoCAD</span></li>
-            <li class="chip"><span>Inventor</span></li>
-            <li class="chip"><span>SolidWorks</span></li>
-            <li class="chip"><span>Fusion 360</span></li>
-            <li class="chip"><span>Bluebeam</span></li>
-          </ul>
-        </div>
-        <div class="tool-cat">
-          <h3 class="tool-cat-label">Programming</h3>
-          <ul class="tool-chips">
-            <li class="chip"><span>Excel VBA</span></li>
-            <li class="chip"><span>Python</span></li>
-            <li class="chip"><span>MATLAB</span></li>
-          </ul>
-        </div>
-        <div class="tool-cat">
-          <h3 class="tool-cat-label">Credentials</h3>
-          <ul class="tool-chips">
-            <li class="chip"><span>EIT — APEGA</span></li>
-            <li class="chip"><span>DASSAULT Certified Associate</span></li>
-            <li class="chip"><span>Fall Protection &amp; Confined Space L2</span></li>
-            <li class="chip"><span>WHMIS 2023</span></li>
-            <li class="chip"><span>First Aid &amp; CPR/AED C</span></li>
-          </ul>
-        </div>
-      </div>
+      <dl class="tlist">
+        <div><dt>Design</dt><dd>HVAC and MEP design, duct and pipe sizing, ESP and pump head, heat loss, HAP, psychrometrics, FEA, ANSYS CFD</dd></div>
+        <div><dt>Codes</dt><dd>ASHRAE 15, 62.1, 90.1 · SMACNA · NBC · NFPA 30, 54 · CSA B149.1 · ASME B31.3, Section VIII · NSF/ANSI 61, 372</dd></div>
+        <div><dt>Controls</dt><dd>BMS I/O lists, sequences of operation, BACnet, gas detection</dd></div>
+        <div><dt>Software</dt><dd>Revit, AutoCAD, Inventor, SolidWorks, Fusion 360, Bluebeam, Excel VBA, Python, MATLAB</dd></div>
+        <div><dt>Certificates</dt><dd>Dassault Certified Associate, Fall Protection and Confined Space L2, WHMIS 2023, First Aid and CPR/AED C</dd></div>
+      </dl>
     </section>
 
     <section class="contact" aria-labelledby="contact-h">
-      <p class="sec-eyebrow" id="contact-h">Contact</p>
+      <h2 class="sec-eyebrow" id="contact-h">Contact</h2>
       <p class="contact-line">
         The quickest way to reach me is <a href="mailto:moosazafar@gmail.com">email</a>.
-      </p>
-      <p class="contact-body">
-        Always glad to talk about mechanical design for water, transit and
-        cold-climate projects, or about anything on this page.
       </p>
       <ul class="contact-links">
         <li><a href="mailto:moosazafar@gmail.com">moosazafar@gmail.com</a></li>
@@ -515,15 +311,7 @@
 
   <footer>
     <p>© <span id="yr">2026</span> Moosa Zafar</p>
-    <p>
-      <a href="https://www.linkedin.com/in/mmoosazafar" target="_blank" rel="noopener">LinkedIn</a>
-      &nbsp;·&nbsp;
-      <a href="/Moosa-Zafar-Resume.pdf">Resume</a>
-      &nbsp;·&nbsp;
-      <a href="mailto:moosazafar@gmail.com">Email</a>
-      &nbsp;·&nbsp;
-      Edmonton, Alberta
-    </p>
+    <p>Edmonton, Alberta</p>
   </footer>
 </div>
 
@@ -552,6 +340,6 @@
 </script>
 
 <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
-<script src="/assets/site.js?v=1.5.0" defer></script>
+<script src="/assets/site.js?v=1.6.0" defer></script>
 </body>
 </html>

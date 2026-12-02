@@ -4,10 +4,9 @@
    Two rules this file is built around:
 
    1. Nothing here is required in order to read the site. Every
-      effect is additive, each feature is isolated in safe(), and the
-      reveal path runs before anything that could throw. If this file
-      404s or errors, the inline bootstrap in each page forces the
-      final visible state.
+      effect is additive and each feature is isolated in safe(). If
+      this file 404s or errors, the inline bootstrap in each page
+      forces the final visible state.
 
    2. Animation loops stop when the tab is hidden or the pointer has
       settled, and never start under prefers-reduced-motion.
@@ -15,10 +14,10 @@
 (function () {
   'use strict';
 
-  /* Set to true only once the page has actually been revealed. The
-     inline bootstrap in each page watches this exact flag — a flag
-     set at the top of the file would wrongly suppress the failsafe if
-     anything below it threw. */
+  /* Set to true at the very end of this file, once every feature has
+     been set up. The inline bootstrap in each page watches this exact
+     flag — a flag set at the top of the file would wrongly suppress the
+     failsafe if anything below it threw. */
   window.__siteReady = false;
 
   var root = document.documentElement;
@@ -38,104 +37,10 @@
     }
   }
 
-  /* ── REVEAL ───────────────────────────────────────────────────
-     Clears the preloader on genuine readiness (fonts + window load)
-     rather than a faked randomised counter, with a hard cap so it can
-     never be the reason someone sees nothing.
-     ──────────────────────────────────────────────────────────── */
-  var bar = $('#pbar');
-
-  function reveal() {
-    if (window.__siteReady) return;
-    window.__siteReady = true;
-
-    if (bar) bar.style.width = '100%';
-    root.classList.add('done');
-    window.setTimeout(function () {
-      root.classList.remove('loading', 'done');
-    }, reduced ? 0 : 450);
-
-    safe('intro', startIntro);
-  }
-
-  safe('preloader', function () {
-    if (bar) bar.style.width = '35%';
-
-    var ready = [];
-    if (document.fonts && document.fonts.ready) ready.push(document.fonts.ready);
-    ready.push(new Promise(function (res) {
-      if (document.readyState === 'complete') res();
-      else window.addEventListener('load', res, { once: true });
-    }));
-    Promise.all(ready).then(reveal).catch(reveal);
-  });
-
-  /* Hard cap — the page is never held longer than this, whatever
-     happens above. */
-  window.setTimeout(reveal, 900);
-
-  /* ── INTRO ANIMATIONS ─────────────────────────────────────── */
-  function startIntro() {
-    $$('.hrow, .pht-row').forEach(function (el) { el.classList.add('vis'); });
-    var line = $('#hline') || $('#phline');
-    if (line) line.classList.add('vis');
-
-    $$('[data-count]').forEach(function (el) {
-      var target = parseInt(el.getAttribute('data-count'), 10);
-      if (isNaN(target)) return;
-      if (reduced) { el.textContent = target; return; }
-      countUp(el, target, 1000);
-    });
-  }
-
-  /* Counts up to a target that is already the correct value in the HTML.
-     requestAnimationFrame is paused in background tabs, so an unguarded
-     version can freeze partway and leave a factual claim wrong on screen
-     ("0 years at AECOM"). A timer independent of rAF always lands it. */
-  function countUp(el, target, dur) {
-    if (document.hidden) { el.textContent = target; return; }
-    var start = performance.now();
-    var settled = false;
-    function land() {
-      if (settled) return;
-      settled = true;
-      el.textContent = target;
-    }
-    (function frame(now) {
-      if (settled) return;
-      var p = Math.min((now - start) / dur, 1);
-      el.textContent = Math.round(p * target);
-      if (p < 1) requestAnimationFrame(frame);
-      else land();
-    })(start);
-    window.setTimeout(land, dur + 400);
-  }
-
-  /* ── CLOCK ────────────────────────────────────────────────────
-     aria-hidden in the markup: it is decoration, and a screen reader
-     announcing a new time every second is pure noise. Ticks every
-     30s instead of every second — the old build did 86,400 DOM
-     writes a day to show seconds nobody reads.
-     ──────────────────────────────────────────────────────────── */
-  safe('clock', function () {
-    var clk = $('#clk');
-    var dstr = $('#dstr');
-    if (!clk && !dstr) return;
-
-    function tick() {
-      var n = new Date();
-      try {
-        if (clk) clk.textContent = n.toLocaleTimeString('en-CA', {
-          hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Edmonton'
-        });
-        if (dstr) dstr.textContent = n.toLocaleDateString('en-CA', {
-          weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Edmonton'
-        }).toUpperCase();
-      } catch (e) { /* timezone unsupported — keep the fallback text */ }
-    }
-    tick();
-    window.setInterval(tick, 30000);
-  });
+  /* No preloader, intro or clock code any more (v1.6.0). Content shows
+     on first paint; the name and hairline animate in plain CSS (see
+     INTRO in site.css), so they never wait on this file. The clock and
+     date in the home page's nav were replaced by section links. */
 
   /* ── TICKER ───────────────────────────────────────────────── */
   safe('ticker', function () {
@@ -161,32 +66,23 @@
     tkri.appendChild(frag);
   });
 
-  /* The tools/credentials grid is plain static markup in index.html.
-     It used to be generated from a JS array, which meant the whole
-     section rendered empty whenever this file failed to load, and the
-     same list had to be maintained twice (once in the array, once in
-     a <noscript> copy). Static HTML has neither problem. */
+  /* The home page's lists (projects, timeline, tools) are plain static
+     markup. They used to be generated from a JS array, which meant a
+     section rendered empty whenever this file failed to load. */
 
   /* ── SCROLL REVEAL ────────────────────────────────────────── */
+  var REVEAL = '.proj, .pcard, .tl-i';
   safe('scroll-reveal', function () {
-    var targets = $$('.exp-item, .proj, .tool-cat');
+    var targets = $$(REVEAL);
     if (!('IntersectionObserver' in window) || reduced) {
       targets.forEach(function (el) { el.classList.add('vis'); });
-      $$('.chip').forEach(function (c) { c.classList.add('vis'); });
       return;
     }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
-        var el = entry.target;
-        if (el.classList.contains('tool-cat')) {
-          $$('.chip', el).forEach(function (chip, i) {
-            window.setTimeout(function () { chip.classList.add('vis'); }, i * 45);
-          });
-        } else {
-          el.classList.add('vis');
-        }
-        io.unobserve(el);
+        entry.target.classList.add('vis');
+        io.unobserve(entry.target);
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     targets.forEach(function (el) { io.observe(el); });
@@ -195,7 +91,7 @@
   /* Safety net: content must never remain invisible because a reveal
      mechanism misfired. */
   window.setTimeout(function () {
-    $$('.exp-item, .proj, .chip').forEach(function (el) { el.classList.add('vis'); });
+    $$(REVEAL).forEach(function (el) { el.classList.add('vis'); });
   }, 3000);
 
   /* ── GRAIN ────────────────────────────────────────────────── */
@@ -244,7 +140,7 @@
       if (raf === null) raf = requestAnimationFrame(followRing);
     }, { passive: true });
 
-    $$('a, button, .int, .chip, .photo-frame').forEach(function (el) {
+    $$('a, button, .int, .photo-frame').forEach(function (el) {
       el.addEventListener('mouseenter', function () { ring.classList.add('big'); });
       el.addEventListener('mouseleave', function () { ring.classList.remove('big'); });
     });
@@ -489,7 +385,7 @@
     window.addEventListener('load', remeasure, { once: true });
   });
 
-  /* ── LINK LABEL SCRAMBLE ──────────────────────────────────── */
+  /* ── LINK LABEL SCRAMBLE (photography page tiles) ─────────── */
   safe('scramble', function () {
     if (reduced) return;
     var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -625,4 +521,32 @@
       });
     });
   });
+
+  /* ── PREFETCH FALLBACK ────────────────────────────────────────
+     Chromium prerenders the section pages from the speculation rules
+     in the page's <head>. Other browsers get a plain prefetch of the
+     same pages, added only after load so it never competes with the
+     page's own files on a slow connection. */
+  safe('prefetch', function () {
+    var rules = $('script[type="speculationrules"]');
+    if (!rules) return;
+    if (window.HTMLScriptElement && HTMLScriptElement.supports &&
+        HTMLScriptElement.supports('speculationrules')) return;
+    var urls;
+    try { urls = JSON.parse(rules.textContent).prerender[0].urls; } catch (e) { return; }
+    function add() {
+      urls.forEach(function (u) {
+        var l = document.createElement('link');
+        l.rel = 'prefetch';
+        l.href = u;
+        document.head.appendChild(l);
+      });
+    }
+    if (document.readyState === 'complete') add();
+    else window.addEventListener('load', add, { once: true });
+  });
+
+  /* Everything above was set up without throwing out of a safe() block,
+     so the bootstrap's failsafe can stand down. */
+  window.__siteReady = true;
 })();
