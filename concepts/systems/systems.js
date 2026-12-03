@@ -166,7 +166,21 @@ function start() {
   scene.add(grid);
 
   // slab (cut edges dark)
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(44.6, 0.6, 18.6), [M.poche, M.poche, M.floor, M.poche, M.poche, M.poche]);
+  // floor finish: a faint 1.2 m tile grid, drawn once into a canvas
+  const floorTop = (() => {
+    const cw = 2048, ch = Math.round(2048 * 18.6 / 44.6);
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const g = c.getContext('2d');
+    g.fillStyle = '#e4dfd5'; g.fillRect(0, 0, cw, ch);
+    const px = cw / 44.6;
+    g.strokeStyle = 'rgba(60,50,40,0.10)'; g.lineWidth = 1.5;
+    for (let x = 0.3; x < 44.6; x += 1.2) { g.beginPath(); g.moveTo(x * px, 0); g.lineTo(x * px, ch); g.stroke(); }
+    for (let z = 0.3; z < 18.6; z += 1.2) { g.beginPath(); g.moveTo(0, z * px); g.lineTo(cw, z * px); g.stroke(); }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return std('#ffffff', 0.95, 0, { map: tex });
+  })();
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(44.6, 0.6, 18.6), [M.poche, M.poche, floorTop, M.poche, M.poche, M.poche]);
   slab.position.y = -0.3; slab.receiveShadow = true; slab.castShadow = true;
   scene.add(slab);
   box(16, 0.02, 18, -14.2, 0.01, 0, M.concrete); // mechanical-room floor
@@ -608,7 +622,7 @@ function start() {
     V(-5.2, 8.2, 9.2),  // 1 engineering — AHU
     V(-15, 10, 17.5),
     V(-25, 11, 16),     // 2 experience — plant
-    V(2, 9.5, 18),
+    V(-2, 8.5, 13),
     V(23.6, 5.8, 12.6), // 3 design — room + lamp
     V(16, 18, 30),
     V(-28, 30, 36),     // 4 overview
@@ -619,7 +633,7 @@ function start() {
     V(-14.8, 1.2, -3.2),
     V(-15.5, 1.0, 0),
     V(-15.2, 0.7, 2.4),
-    V(2, 1.8, 1),
+    V(6, 2.6, -2.5),
     V(15.6, 1.4, 3.2),
     V(8, 1, 1),
     V(2, -1, -1),
@@ -635,7 +649,7 @@ function start() {
   const tgtCurve = new THREE.CatmullRomCurve3(KT, false, 'centripetal');
   // framing: where on screen the subject sits (fraction of width/height to shift the image)
   const FRAME = PHONE
-    ? [[0, -0.1], [0, 0.17], [0, 0.17], [0, 0.17], [0, 0.03]]
+    ? [[0, -0.17], [0, 0.17], [0, 0.17], [0, 0.17], [0, 0.03]]
     : [[0.1, -0.17], [0.2, 0.02], [0.2, 0.02], [0.2, 0.02], [0, -0.02]];
 
   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
