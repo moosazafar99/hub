@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Moosa Zafar — Mechanical Design Engineer, E.I.T. — Edmonton</title>
+<meta name="description" content="Moosa Zafar is a mechanical design engineer (E.I.T.) in Edmonton, Alberta, working on HVAC, hydronic and building-controls design for public infrastructure.">
+<meta name="theme-color" content="#0c0f14">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="systems.css">
+<script>
+  /* Decide the rendering path before first paint.
+     .static = still images instead of WebGL (reduced motion, or no WebGL). */
+  (function () {
+    var root = document.documentElement;
+    var still = /[?&]still=/.test(location.search);
+    var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function hasGL() {
+      try {
+        var c = document.createElement('canvas');
+        return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+      } catch (e) { return false; }
+    }
+    root.classList.add('js');
+    if (rm) root.classList.add('rm');
+    if (still) root.classList.add('still');
+    if ((rm && !still) || !hasGL()) root.classList.add('static');
+  })();
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
+</head>
+<body>
+
+<a class="skip" href="#engineering">Skip to the three sections</a>
+
+<!-- WebGL stage -->
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<!-- Static fallback: pre-rendered stills of the same model, one per station -->
+<div class="stills" aria-hidden="true">
+  <img data-i="0" src="still-0.jpg" alt="" loading="lazy" decoding="async">
+  <img data-i="1" src="still-1.jpg" alt="" loading="lazy" decoding="async">
+  <img data-i="2" src="still-2.jpg" alt="" loading="lazy" decoding="async">
+  <img data-i="3" src="still-3.jpg" alt="" loading="lazy" decoding="async">
+  <img data-i="4" src="still-4.jpg" alt="" loading="lazy" decoding="async">
+</div>
+
+<div class="scrim scrim-hero" aria-hidden="true"></div>
+<div class="scrim scrim-side" aria-hidden="true"></div>
+<div class="scrim scrim-end" aria-hidden="true"></div>
+
+<!-- Equipment tags, projected from the 3D model (decorative) -->
+<div class="tags" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="Moosa Zafar — back to top">
+    <span class="brand-mark">MZ</span><span class="brand-name">Moosa Zafar</span>
+  </a>
+  <nav class="menu" aria-label="Main">
+    <a href="/engineering/">Engineering</a>
+    <a href="/experience/">Experience</a>
+    <a href="/design/"><span class="long">Design &amp; Making</span><span class="short">Design</span></a>
+    <a class="menu-cv" href="/Moosa-Zafar-Resume.pdf">Résumé</a>
+  </nav>
+</header>
+
+<!-- The "riser": progress through the system -->
+<nav class="rail" aria-label="Sections on this page">
+  <span class="rail-line" aria-hidden="true"><span class="rail-fill"></span></span>
+  <a href="#top" data-i="0"><i aria-hidden="true"></i><span>Start</span></a>
+  <a href="#engineering" data-i="1"><i aria-hidden="true"></i><span>Engineering</span></a>
+  <a href="#experience" data-i="2"><i aria-hidden="true"></i><span>Experience</span></a>
+  <a href="#design" data-i="3"><i aria-hidden="true"></i><span>Design &amp; Making</span></a>
+  <a href="#contact" data-i="4"><i aria-hidden="true"></i><span>Contact</span></a>
+</nav>
+
+<main>
+  <!-- 00 · Opening frame -->
+  <section class="stop hero" id="top" data-i="0" aria-labelledby="name">
+    <div class="pin pin-name">
+      <h1 id="name"><span class="w"><span>Moosa</span></span> <span class="w"><span>Zafar</span></span></h1>
+    </div>
+    <div class="pin pin-copy">
+      <div class="hero-copy">
+        <p class="eyebrow">Mechanical design engineer, E.I.T. &middot; Edmonton, Alberta</p>
+        <p class="lede">I design the air, water and controls inside public infrastructure — and build the tools that make the work faster.</p>
+        <a class="btn" href="#engineering">Follow the system <span class="arr" aria-hidden="true">↓</span></a>
+      </div>
+      <p class="scroll-hint" aria-hidden="true"><span></span>Scroll to follow the air</p>
+    </div>
+  </section>
+
+  <!-- 01 · Engineering, at the air-handling unit -->
+  <section class="stop" id="engineering" data-i="1" aria-labelledby="h-eng">
+    <div class="pin">
+      <div class="panel">
+        <p class="kicker"><span class="num">01</span> Station: air-handling unit</p>
+        <h2 id="h-eng">Engineering</h2>
+        <p class="sub">Tools I build to make the calculations faster.</p>
+        <p class="body">An HVAC external static pressure calculator in Python, a redesigned magnetic probe holder you can turn in 3D, and Excel VBA tools for bridge inspection data.</p>
+        <a class="btn" href="/engineering/">Explore Engineering <span class="arr" aria-hidden="true">→</span></a>
+        <ul class="sublinks">
+          <li><a href="/engineering/esp-calculator/">ESP calculator</a></li>
+          <li><a href="/engineering/arc-40m/">ARC 40M probe holder</a></li>
+          <li><a href="/engineering/bridge-data-tools/">Bridge data tools</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 · Experience, at the hot-water plant -->
+  <section class="stop" id="experience" data-i="2" aria-labelledby="h-exp">
+    <div class="pin">
+      <div class="panel">
+        <p class="kicker"><span class="num">02</span> Station: hot-water plant</p>
+        <h2 id="h-exp">Experience</h2>
+        <p class="sub">Air, water and controls for public infrastructure.</p>
+        <p class="body">Mechanical design support at AECOM, Edmonton — calculations, Revit models and BMS I/O lists, under senior engineering review. Before that, structures and inspection work on 350+ overhead sign structures.</p>
+        <a class="btn" href="/experience/">See Experience <span class="arr" aria-hidden="true">→</span></a>
+        <ul class="projects">
+          <li><img src="/images/work/giant-head-sm.webp" alt="" width="480" height="320" loading="lazy"><span>Giant Mine Remediation Water Treatment Plant<em>Yellowknife, NT</em></span></li>
+          <li><img src="/images/work/capital-line-sm.webp" alt="" width="480" height="320" loading="lazy"><span>Capital Line South LRT Extension<em>Edmonton</em></span></li>
+          <li><img src="/images/work/fort-smith-sm.webp" alt="" width="480" height="320" loading="lazy"><span>Fort Smith Raw Water Intake<em>Fort Smith, NT</em></span></li>
+        </ul>
+        <p class="credit">Support role, under senior engineering review. <a href="/experience/#credits">Project photos: Wikimedia Commons, credited here</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · Design & Making, in the room with the lamp -->
+  <section class="stop" id="design" data-i="3" aria-labelledby="h-des">
+    <div class="pin">
+      <div class="panel">
+        <p class="kicker"><span class="num">03</span> Station: the room</p>
+        <h2 id="h-des">Design <span class="amp">&amp;</span> Making</h2>
+        <p class="sub">Where the air ends up — and the things I make for it.</p>
+        <p class="body">3D-printed lamp shades (in progress), CAD and hands-on prototypes: the same design instincts, off the clock.</p>
+        <a class="btn" href="/design/">See Design &amp; Making <span class="arr" aria-hidden="true">→</span></a>
+        <figure class="shade">
+          <img src="/images/shade-flames.webp" alt="A 3D-printed lamp shade with twisting flame-like ribs" width="533" height="830" loading="lazy">
+          <figcaption>The real one: a printed shade, in progress.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · Contact -->
+  <section class="stop outro" id="contact" data-i="4" aria-labelledby="h-end">
+    <div class="pin">
+      <div class="panel panel-end">
+        <p class="kicker"><span class="num">04</span> End of the line</p>
+        <h2 id="h-end">Let’s talk systems.</h2>
+        <p class="body">Moosa Zafar — mechanical design engineer, E.I.T., Edmonton. B.Sc. Mechanical Engineering, University of Alberta. P.Eng. in progress.</p>
+        <a class="btn" href="mailto:moosazafar@gmail.com">Email moosazafar@gmail.com <span class="arr" aria-hidden="true">→</span></a>
+        <p class="alt">
+          <a href="/Moosa-Zafar-Resume.pdf">Résumé (PDF)</a>
+          <a href="https://www.linkedin.com/in/mmoosazafar" rel="noopener">LinkedIn</a>
+        </p>
+        <p class="foot">The building on this page is drawn in code: every duct, pipe and control line. <a href="/experience/#credits">Photo credits</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="ui.js"></script>
+<script type="module" src="systems.js"></script>
+</body>
+</html>
