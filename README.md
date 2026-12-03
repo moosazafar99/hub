@@ -4,7 +4,7 @@ The deployable site. Everything in this folder is what goes live — plain
 static HTML/CSS/JS, no build step.
 
 ```
-index.html            home — three section cards and an index of everything
+index.html            home — airflow hero, three doors, numbers, spotlights, index
 engineering/          3 real projects
 experience/           work history, AECOM projects (with photos), education, tools
 photography/          standalone page that points at Instagram (see below)
@@ -75,6 +75,12 @@ minutes (`Cache-Control: max-age=600`), so hard-refresh if you see the old page.
 `experience/index.html`: copy an `<li class="tl-i">` to add a role, or an
 `<article class="pcard">` to add a project. The home page's index is a list
 of `<li class="xr">` rows; set `data-cat` to `eng`, `design` or `exp`.
+
+**Home page order** is deliberate — name and one sentence, then the three
+doors (the one choice on the page), then numbers, then three spotlights,
+then the full index. Gold is kept for things you can click. The airflow
+behind the name is `safe('airflow')` in `site.js`; the numbers in the
+"proof" strip are plain text in `index.html` (the count-up reads them).
 
 **Project photos** in `images/work/` are from Wikimedia Commons, not mine.
 Their licences require the credit, so keep the "Photo credits" section on
