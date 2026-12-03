@@ -546,6 +546,70 @@
     else window.addEventListener('load', add, { once: true });
   });
 
+  /* ── INDEX FILTER (home, v1.7.0) ─────────────────────────────
+     The buttons stay hidden without this script, so every row shows. */
+  safe('index filter', function () {
+    var bar = $('.xf');
+    if (!bar) return;
+    var rows = $$('.xr');
+    bar.hidden = false;
+    $$('.xf-b', bar).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.getAttribute('data-f');
+        $$('.xf-b', bar).forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+        rows.forEach(function (r) {
+          r.hidden = !(f === 'all' || r.getAttribute('data-cat') === f);
+        });
+      });
+    });
+  });
+
+  /* ── INDEX PREVIEW (home, v1.7.0) ────────────────────────────
+     Mouse users: a picture of the hovered row floats beside the
+     cursor, easing after it. Touch screens show inline thumbnails
+     (CSS) instead, so this only runs with a fine pointer. */
+  safe('index preview', function () {
+    var links = $$('.xr a[data-img]');
+    if (!links.length || !window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    var box = document.createElement('div');
+    box.className = 'xprev';
+    box.setAttribute('aria-hidden', 'true');
+    var img = document.createElement('img');
+    img.alt = '';
+    box.appendChild(img);
+    document.body.appendChild(box);
+
+    var tx = 0, ty = 0, x = 0, y = 0, raf = null, on = false;
+    var W = 320, H = 213;
+    function tick() {
+      x += (tx - x) * (reduced ? 1 : 0.18);
+      y += (ty - y) * (reduced ? 1 : 0.18);
+      box.style.setProperty('--px', x + 'px');
+      box.style.setProperty('--py', y + 'px');
+      raf = (on && (Math.abs(tx - x) > 0.5 || Math.abs(ty - y) > 0.5)) ? requestAnimationFrame(tick) : null;
+    }
+    function aim(e) {
+      // Sit to the right of the cursor, or to the left near the edge.
+      var right = e.clientX + 28 + W < window.innerWidth;
+      tx = right ? e.clientX + 28 : e.clientX - 28 - W;
+      ty = Math.min(Math.max(e.clientY - H / 2, 12), window.innerHeight - H - 12);
+      if (raf === null) raf = requestAnimationFrame(tick);
+    }
+    links.forEach(function (a) {
+      // Warm the cache so the first hover isn't blank.
+      a.addEventListener('mouseenter', function (e) {
+        img.src = a.getAttribute('data-img');
+        box.classList.toggle('cut', a.hasAttribute('data-cut'));
+        if (!on) { aim(e); x = tx; y = ty; tick(); }
+        on = true;
+        box.classList.add('on');
+      });
+      a.addEventListener('mousemove', aim);
+      a.addEventListener('mouseleave', function () { on = false; box.classList.remove('on'); });
+    });
+    window.addEventListener('scroll', function () { on = false; box.classList.remove('on'); }, { passive: true });
+  });
+
   /* Everything above was set up without throwing out of a safe() block,
      so the bootstrap's failsafe can stand down. */
   window.__siteReady = true;

@@ -33,7 +33,7 @@
 <!-- Fonts are self-hosted (see site.css). Not preloaded: measured on a
      throttled phone, a preload competed with the stylesheet and the
      portrait and painted the page ~0.3 s later. -->
-<link rel="stylesheet" href="/assets/site.css?v=1.6.0">
+<link rel="stylesheet" href="/assets/site.css?v=1.7.0">
 
 <script>
   /* Bootstrap. Runs before paint. There is no preloader any more: the
@@ -70,7 +70,7 @@
      soon as its link is hovered or pressed. Others ignore this block;
      site.js gives them a plain prefetch once the page has loaded. -->
 <script type="speculationrules">
-{"prerender":[{"source":"list","urls":["/engineering/","/design/"],"eagerness":"moderate"}]}
+{"prerender":[{"source":"list","urls":["/engineering/","/design/","/experience/"],"eagerness":"moderate"}]}
 </script>
 </head>
 
@@ -93,6 +93,7 @@
     <ul class="nr">
       <li class="nsect"><a href="/engineering/" class="nlink">Engineering</a></li>
       <li class="nsect"><a href="/design/" class="nlink">Design &amp; Making</a></li>
+      <li class="nsect"><a href="/experience/" class="nlink">Experience</a></li>
       <li class="ndiv" aria-hidden="true"></li>
       <li><a href="/Moosa-Zafar-Resume.pdf" class="nlink">Résumé ↓</a></li>
       <li><a href="https://www.linkedin.com/in/mmoosazafar" class="nlink" target="_blank" rel="noopener">LinkedIn ↗</a></li>
@@ -143,18 +144,19 @@
     </section>
 
     <!-- ── SECTION CARDS ───────────────────────────────────────────
-         Inside the first screen on phones and laptops. Root-relative
+         The home page is a front door: three ways in. Root-relative
          hrefs: `../engineering/` once resolved off the site root and
          404'd. The images are decorative (alt=""): the card's text names
          the section. Their view-transition names (see site.css) let a
          section page that gives its hero the same name morph from here.
+         The Experience card's photos fan out on hover (see .estack).
          ─────────────────────────────────────────────────────────────── -->
-    <nav class="entry" aria-label="Sections">
+    <nav class="entry entry-3" aria-label="Sections">
       <a class="ecard" href="/engineering/">
         <span class="ecard-txt">
           <span class="ecard-n">01</span>
           <span class="ecard-t">Engineering</span>
-          <span class="ecard-s">3D probe holder, HVAC and bridge tools.</span>
+          <span class="ecard-s">A probe holder in 3D, an HVAC calculator, bridge data tools.</span>
         </span>
         <span class="ecard-img vt-eng"><img src="/images/arc-40m.webp" alt="" width="639" height="829" loading="lazy" fetchpriority="low" decoding="async"></span>
         <span class="ecard-arr" aria-hidden="true">↗</span>
@@ -168,131 +170,79 @@
         <span class="ecard-img vt-design"><img src="/images/shade-flames.webp" alt="" width="533" height="830" loading="lazy" fetchpriority="low" decoding="async"><span class="ecard-tag">In progress</span></span>
         <span class="ecard-arr" aria-hidden="true">↗</span>
       </a>
+      <a class="ecard" href="/experience/">
+        <span class="ecard-txt">
+          <span class="ecard-n">03</span>
+          <span class="ecard-t">Experience</span>
+          <span class="ecard-s">Water plants, LRT, transit stations and bridges, at AECOM.</span>
+        </span>
+        <span class="ecard-img estack" aria-hidden="true">
+          <img src="/images/work/low-level-bridge-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
+          <img src="/images/work/capital-line-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
+          <img src="/images/work/giant-mine-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
+        </span>
+        <span class="ecard-arr" aria-hidden="true">↗</span>
+      </a>
     </nav>
 
-    <!-- ── SELECTED PROJECTS ─────────────────────────────────────────
-         Public-facing summaries only: project, place, years and the kind
-         of work done. No client correspondence, document numbers,
-         colleague names or inspection findings belong on this page.
-         Wording follows the same standard as the P.Eng. experience
-         record: work is described as support, calculation or first-pass
-         review under senior engineering review, never as sole design.
+    <!-- ── INDEX ───────────────────────────────────────────────────
+         Everything on the site in one list. Hovering a row with a mouse
+         floats its picture beside the cursor (site.js, "index preview");
+         on touch screens each row shows a small thumbnail instead. The
+         filter buttons only work with site.js; without it every row
+         shows and the buttons stay hidden.
+         To add a row: copy an <li class="xr">, set data-cat to eng,
+         design or exp, and point data-img at a picture.
          ─────────────────────────────────────────────────────────────── -->
-    <section class="psec" aria-labelledby="proj-h">
+    <section class="xidx" aria-labelledby="idx-h">
       <div class="sec-hd">
-        <h2 class="sec-h" id="proj-h">Selected projects</h2>
-        <p class="sec-sub">With AECOM project teams, under senior engineering review.</p>
+        <h2 class="sec-h" id="idx-h">Index</h2>
+        <div class="xf" role="group" aria-label="Filter the index" hidden>
+          <button type="button" class="xf-b" data-f="all" aria-pressed="true">All</button>
+          <button type="button" class="xf-b" data-f="eng" aria-pressed="false">Engineering</button>
+          <button type="button" class="xf-b" data-f="design" aria-pressed="false">Design</button>
+          <button type="button" class="xf-b" data-f="exp" aria-pressed="false">Experience</button>
+        </div>
       </div>
-
-      <div class="pgrid">
-        <article class="pcard">
-          <p class="pcard-m">Yellowknife, NT · 2024 – present</p>
-          <h3 class="pcard-t">Giant Mine Remediation — Water Treatment Plant</h3>
-          <p class="pcard-d">Mechanical support from design revisions through construction.</p>
-          <ul class="pcard-b">
-            <li>HVAC and hydronic model revisions</li>
-            <li>Propane line sizing to CSA B149</li>
-            <li>First-pass submittal review</li>
-          </ul>
-        </article>
-
-        <article class="pcard">
-          <p class="pcard-m">Edmonton, AB · 2024 – present</p>
-          <h3 class="pcard-t">Capital Line South LRT Extension</h3>
-          <p class="pcard-d">HVAC support for three utility complexes and a traction power substation.</p>
-          <ul class="pcard-b">
-            <li>Duct and fan static-pressure calculations</li>
-            <li>BMS I/O lists for all four buildings</li>
-            <li>First-pass equipment submittal review</li>
-          </ul>
-        </article>
-
-        <article class="pcard">
-          <p class="pcard-m">Fort Smith, NT · 2024 – present</p>
-          <h3 class="pcard-t">Fort Smith Raw Water Intake &amp; Main Lift Station</h3>
-          <p class="pcard-d">Rehabilitation of both facilities for a northern town.</p>
-          <ul class="pcard-b">
-            <li>Ventilation and cooling calculations</li>
-            <li>Potable-water review to NSF/ANSI 61 and 372</li>
-            <li>Controls submittal review</li>
-          </ul>
-        </article>
-
-        <article class="pcard">
-          <p class="pcard-m">Washington State · 2026 – present</p>
-          <h3 class="pcard-t">I-405 Brickyard to SR 527 — Bus Rapid Transit Stations</h3>
-          <p class="pcard-d">Mechanical construction support for the stations.</p>
-          <ul class="pcard-b">
-            <li>RFI and submittal tracking</li>
-            <li>Duct static-pressure calculation</li>
-            <li>Gas-detection specification for R-32</li>
-          </ul>
-        </article>
-
-        <article class="pcard">
-          <p class="pcard-m">Edmonton and Alberta · 2023 – 2025</p>
-          <h3 class="pcard-t">Bridge Inspection Programs</h3>
-          <p class="pcard-d">Steel and concrete bridges, for municipal and provincial owners.</p>
-          <ul class="pcard-b">
-            <li>Ultrasonic thickness testing</li>
-            <li>Confined-space and under-bridge access</li>
-            <li>Lead on-site inspector, 2025 Low Level Bridge rehabilitation</li>
-          </ul>
-        </article>
-
-        <a class="pcard pcard-link" href="/engineering/">
-          <span class="pcard-m">On the Engineering page</span>
-          <span class="pcard-t">Tools I've built</span>
-          <span class="pcard-d">A duct calculator, bridge data tools and a probe holder in 3D.</span>
-          <span class="pcard-go" aria-hidden="true">Engineering ↗</span>
-        </a>
-      </div>
-    </section>
-
-    <section class="xsec" aria-labelledby="work-h">
-      <div class="sec-hd">
-        <h2 class="sec-h" id="work-h">Experience</h2>
-      </div>
-      <ol class="tl">
-        <li class="tl-i">
-          <p class="tl-when"><time datetime="2025-01">Jan 2025</time> – present</p>
-          <div>
-            <h3 class="tl-role">Mechanical Design Engineer, E.I.T.</h3>
-            <p class="tl-co">AECOM · Edmonton, AB</p>
-            <p class="tl-d">Design and construction support under senior engineering review: calculations, Revit models, BMS lists and first-pass submittal reviews.</p>
-          </div>
-          <p class="tl-fact"><b>4</b> infrastructure projects, NWT to Washington</p>
-        </li>
-        <li class="tl-i">
-          <p class="tl-when"><time datetime="2023-07">Jul 2023</time> – <time datetime="2024-12">Dec 2024</time></p>
-          <div>
-            <h3 class="tl-role">Structures &amp; Inspection Engineer, E.I.T.</h3>
-            <p class="tl-co">AECOM · Edmonton, AB</p>
-            <p class="tl-d">Bridge and sign-structure inspection and reporting. Built Excel VBA tools that turn field data into reports, saving over 100 hours a year.</p>
-          </div>
-          <p class="tl-fact"><b>350+</b> overhead sign structures</p>
-        </li>
+      <ol class="xl">
+        <li class="xr" data-cat="exp"><a href="/experience/#giant-mine" data-img="/images/work/giant-mine-sm.webp">
+          <span class="xr-n">01</span><img class="xr-th" src="/images/work/giant-mine-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
+          <span class="xr-t">Giant Mine Water Treatment Plant</span>
+          <span class="xr-c">Experience</span><span class="xr-y">2024 –</span></a></li>
+        <li class="xr" data-cat="eng"><a href="/engineering/arc-40m/" data-img="/images/arc-40m.webp" data-cut>
+          <span class="xr-n">02</span><img class="xr-th xr-cut" src="/images/arc-40m.webp" alt="" width="639" height="829" loading="lazy" decoding="async">
+          <span class="xr-t">ARC 40M Probe Holder, in 3D</span>
+          <span class="xr-c">Engineering</span><span class="xr-y">2026</span></a></li>
+        <li class="xr" data-cat="exp"><a href="/experience/#capital-line" data-img="/images/work/capital-line-sm.webp">
+          <span class="xr-n">03</span><img class="xr-th" src="/images/work/capital-line-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
+          <span class="xr-t">Capital Line South LRT</span>
+          <span class="xr-c">Experience</span><span class="xr-y">2024 –</span></a></li>
+        <li class="xr" data-cat="eng"><a href="/engineering/esp-calculator/" data-img="/images/esp-calculator-snip.webp">
+          <span class="xr-n">04</span><img class="xr-th" src="/images/esp-calculator-snip.webp" alt="" width="900" height="811" loading="lazy" decoding="async">
+          <span class="xr-t">HVAC ESP Calculator</span>
+          <span class="xr-c">Engineering</span><span class="xr-y">2025</span></a></li>
+        <li class="xr" data-cat="exp"><a href="/experience/#fort-smith" data-img="/images/work/fort-smith-sm.webp">
+          <span class="xr-n">05</span><img class="xr-th" src="/images/work/fort-smith-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
+          <span class="xr-t">Fort Smith Water Intake &amp; Lift Station</span>
+          <span class="xr-c">Experience</span><span class="xr-y">2024 –</span></a></li>
+        <li class="xr" data-cat="design"><a href="/design/" data-img="/images/shade-flames.webp" data-cut>
+          <span class="xr-n">06</span><img class="xr-th xr-cut" src="/images/shade-flames.webp" alt="" width="533" height="830" loading="lazy" decoding="async">
+          <span class="xr-t">Printed lamp shades</span>
+          <span class="xr-c">Design &amp; Making</span><span class="xr-y">Soon</span></a></li>
+        <li class="xr" data-cat="exp"><a href="/experience/#i-405" data-img="/images/work/i-405-sm.webp">
+          <span class="xr-n">07</span><img class="xr-th" src="/images/work/i-405-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
+          <span class="xr-t">I-405 Bus Rapid Transit Stations</span>
+          <span class="xr-c">Experience</span><span class="xr-y">2026 –</span></a></li>
+        <li class="xr" data-cat="exp"><a href="/experience/#bridges" data-img="/images/work/low-level-bridge-sm.webp">
+          <span class="xr-n">08</span><img class="xr-th" src="/images/work/low-level-bridge-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
+          <span class="xr-t">Bridge Inspection Programs</span>
+          <span class="xr-c">Experience</span><span class="xr-y">2023 – 25</span></a></li>
+        <li class="xr" data-cat="eng"><a href="/engineering/bridge-data-tools/" data-img="/images/work/low-level-bridge-sm.webp">
+          <span class="xr-n">09</span><img class="xr-th" src="/images/work/low-level-bridge-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
+          <span class="xr-t">Bridge Inspection Data Tools</span>
+          <span class="xr-c">Engineering</span><span class="xr-y">2023 – 26</span></a></li>
       </ol>
-    </section>
-
-    <section class="edu" aria-labelledby="edu-h">
-      <h2 class="sec-eyebrow" id="edu-h">Education</h2>
-      <p class="edu-line">
-        <strong>B.Sc. Mechanical Engineering</strong>, University of Alberta, 2023<span class="dot" aria-hidden="true">·</span>E.I.T. with APEGA, P.Eng. in progress
-      </p>
-    </section>
-
-    <section class="tsec" aria-labelledby="tools-h">
-      <div class="sec-hd">
-        <h2 class="sec-h" id="tools-h">Tools and credentials</h2>
-      </div>
-      <dl class="tlist">
-        <div><dt>Design</dt><dd>HVAC and MEP design, duct and pipe sizing, ESP and pump head, heat loss, HAP, psychrometrics, FEA, ANSYS CFD</dd></div>
-        <div><dt>Codes</dt><dd>ASHRAE 15, 62.1, 90.1 · SMACNA · NBC · NFPA 30, 54 · CSA B149.1 · ASME B31.3, Section VIII · NSF/ANSI 61, 372</dd></div>
-        <div><dt>Controls</dt><dd>BMS I/O lists, sequences of operation, BACnet, gas detection</dd></div>
-        <div><dt>Software</dt><dd>Revit, AutoCAD, Inventor, SolidWorks, Fusion 360, Bluebeam, Excel VBA, Python, MATLAB</dd></div>
-        <div><dt>Certificates</dt><dd>Dassault Certified Associate, Fall Protection and Confined Space L2, WHMIS 2023, First Aid and CPR/AED C</dd></div>
-      </dl>
+      <p class="xidx-note">Project photos are by other photographers, credited on the <a href="/experience/#credits">Experience page</a>.</p>
     </section>
 
     <section class="contact" aria-labelledby="contact-h">
@@ -340,6 +290,6 @@
 </script>
 
 <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
-<script src="/assets/site.js?v=1.6.0" defer></script>
+<script src="/assets/site.js?v=1.7.0" defer></script>
 </body>
 </html>

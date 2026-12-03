@@ -4,8 +4,9 @@ The deployable site. Everything in this folder is what goes live — plain
 static HTML/CSS/JS, no build step.
 
 ```
-index.html            home — engineering portfolio
-engineering/          2 real projects
+index.html            home — three section cards and an index of everything
+engineering/          3 real projects
+experience/           work history, AECOM projects (with photos), education, tools
 photography/          standalone page that points at Instagram (see below)
 design/               honest "in progress" state
 404.html              GitHub Pages serves this automatically on bad URLs
@@ -71,8 +72,13 @@ minutes (`Cache-Control: max-age=600`), so hard-refresh if you see the old page.
 ## Editing
 
 **Text and content** — edit the HTML directly. The work history lives in
-`index.html` under `<section class="exp-section">`; copy an `<article
-class="exp-item">` block to add a role. Projects live in
+`experience/index.html`: copy an `<li class="tl-i">` to add a role, or an
+`<article class="pcard">` to add a project. The home page's index is a list
+of `<li class="xr">` rows; set `data-cat` to `eng`, `design` or `exp`.
+
+**Project photos** in `images/work/` are from Wikimedia Commons, not mine.
+Their licences require the credit, so keep the "Photo credits" section on
+the Experience page in step with them, or replace them with your own. Projects live in
 `engineering/index.html` as `<article class="proj">` blocks.
 
 **Anything visual** — edit `assets/site.css` once and all four pages change.
