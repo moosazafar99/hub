@@ -1,8 +1,12 @@
 /* SYSTEMS — a procedural, scroll-driven cutaway of a building's mechanical systems.
    Everything here is built in code: slab, walls, air-handling unit, ducts, pipes,
-   hot-water plant, controls, rooms, furniture, a printed lamp shade and the trees outside. */
+   hot-water plant, controls, rooms, furniture, a printed lamp shade and the trees outside.
+   The maker's workshop wing (printers, tools, bench) is built in workshop.js.
+   Stations: 0 hero · 1 workshop (Engineering) · 2 air handler + boiler plant (Experience)
+             · 3 the room with the lamp (Design & Making) · 4 overview (Contact). */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { buildWorkshop } from './workshop.js';
 
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
@@ -47,7 +51,7 @@ function start() {
   sun.castShadow = true;
   sun.shadow.mapSize.set(PHONE ? 1024 : 2048, PHONE ? 1024 : 2048);
   const sc = sun.shadow.camera;
-  sc.left = -34; sc.right = 34; sc.top = 24; sc.bottom = -24; sc.near = 10; sc.far = 110;
+  sc.left = -42; sc.right = 40; sc.top = 28; sc.bottom = -28; sc.near = 10; sc.far = 110;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.03;
   sun.shadow.radius = 4;
@@ -185,12 +189,23 @@ function start() {
   scene.add(slab);
   box(16, 0.02, 18, -14.2, 0.01, 0, M.concrete); // mechanical-room floor
 
+  /* --- The workshop wing: west of the plant room, front half (the louvre still breathes behind it) --- */
+  const WING = { x0: -34.85, x1: -22.3, z0: -0.3, z1: 9.3 };
+  const WC = V(-28.45, 0, 4.5);           // where the workshop group sits
+  {
+    const ws = new THREE.Mesh(new THREE.BoxGeometry(WING.x1 - WING.x0, 0.6, WING.z1 - WING.z0), [M.poche, M.poche, M.concrete, M.poche, M.poche, M.poche]);
+    ws.position.set((WING.x0 + WING.x1) / 2, -0.3, (WING.z0 + WING.z1) / 2); ws.receiveShadow = true; ws.castShadow = true;
+    scene.add(ws);
+    // (the wing's own walls come with workshop.js: back, west, and a low wall toward the plant room)
+  }
+
   // envelope + partitions
   wall(-22, -9.15, 22, -9.15, 4.4);                     // back wall
   // left wall with outside-air opening (z -4.6…-2.4, y 0.5…2.6)
-  box(0.3, 4.4, 4.4, -22.15, 2.2, -6.8, M.pale); box(0.3, 4.4, 11.4, -22.15, 2.2, 3.3, M.pale);
+  box(0.3, 4.4, 4.4, -22.15, 2.2, -6.8, M.pale); box(0.3, 4.4, 2.4, -22.15, 2.2, -1.2, M.pale);
   box(0.3, 0.5, 2.2, -22.15, 0.25, -3.5, M.pale); box(0.3, 1.8, 2.2, -22.15, 3.5, -3.5, M.pale);
-  box(0.31, 0.03, 18.3, -22.15, 4.415, 0, M.poche);
+  box(0.31, 0.03, 9.15, -22.15, 4.415, -4.575, M.poche);
+  // toward the workshop wing the outside wall stops: the wing's own low wall takes over
   for (let k = 0; k < 7; k++) box(0.5, 0.05, 2.2, -22.1, 0.72 + k * 0.29, -3.5, M.frame, 0); // louver blades
   wall(22.15, -9, 22.15, 9, 1.0);                        // low right parapet
   // mechanical-room partition with a door
@@ -409,6 +424,7 @@ function start() {
   box(0.9, 0.006, 0.62, 16.4, 0.77, 4.7, M.floor);
 
   /* --- Outside: northern pines in model white, scattered on the dark ground --- */
+  let trees;
   {
     let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const spots = [];
@@ -420,12 +436,21 @@ function start() {
       else { x = 26 + rnd() * 14; z = -18 + rnd() * 34; }
       spots.push([x, z, 0.55 + rnd() * 0.5]);
     }
-    for (const [x, z, s] of spots) {
-      const c1 = new THREE.ConeGeometry(1.2 * s, 2.6 * s, 7).translate(0, 1.6 * s, 0);
-      const c2 = new THREE.ConeGeometry(0.9 * s, 2.2 * s, 7).translate(0, 2.7 * s, 0);
-      const tr = new THREE.CylinderGeometry(0.12 * s, 0.14 * s, 0.6 * s, 6).translate(0, 0.3 * s, 0);
-      for (const g of [c1, c2, tr]) { g.translate(x, -0.6, z); add(g, M.tree); }
+    // keep the workshop wing (and a margin round it) clear of trees
+    for (const sp of spots) {
+      if (sp[0] > -38 && sp[0] < -19 && sp[1] > -2.5 && sp[1] < 12) sp[0] -= 9 + sp[2] * 6;
     }
+    const tg = mergeGeometries([
+      new THREE.ConeGeometry(1.2, 2.6, 7).translate(0, 1.6, 0),
+      new THREE.ConeGeometry(0.9, 2.2, 7).translate(0, 2.7, 0),
+      new THREE.CylinderGeometry(0.12, 0.14, 0.6, 6).translate(0, 0.3, 0),
+    ].map((g) => g.toNonIndexed()), false);
+    trees = new THREE.InstancedMesh(tg, M.tree, spots.length);
+    trees.castShadow = !PHONE; trees.receiveShadow = true;
+    const m4 = new THREE.Matrix4();
+    spots.forEach(([x, z, s], i) => { m4.makeScale(s, s, s).setPosition(x, -0.6, z); trees.setMatrixAt(i, m4); });
+    trees.userData.spots = spots;
+    scene.add(trees);
   }
 
   /* --- Merge static geometry: one draw call per material --- */
@@ -615,42 +640,64 @@ function start() {
     return mat;
   })();
 
-  /* ---------------- Camera path: hero → AHU → plant → room → overview ---------------- */
+  /* ---------------- The maker's workshop (workshop.js) ---------------- */
+  let WS = null, WSP = V(-20.5, 7.5, 15.5), WST = V(-29, 1.0, 3.2);
+  const wsTags = [];
+  try {
+    WS = buildWorkshop(THREE, { M, ACCENT, phone: PHONE, castShadow: true });
+    WS.group.position.copy(WC);
+    scene.add(WS.group);
+    WS.group.updateMatrixWorld(true);
+    // desktop: the copy sits on the left, so look across the room from the plant-room side —
+    // printers on the west wall land centre-right, the bench and tool wall to the right
+    const v = PHONE ? { pos: V(1.0, 5.6, 7.6), target: V(-3.9, 0.9, -2.0) } : { pos: V(3.0, 3.9, 5.2), target: V(-4.4, 1.15, -2.1) };
+    if (v) { WSP = WS.group.localToWorld(v.pos.clone()); WST = WS.group.localToWorld(v.target.clone()); }
+    for (const t of WS.tags || []) wsTags.push({ k: t.k || '', t: t.t, p: WS.group.localToWorld(t.p.clone()), s: 1 });
+  } catch (e) {
+    WS = null; // the rest of the building still works without the workshop
+  }
+  // a little warm work light over the bench, up when you arrive
+  const workLight = new THREE.PointLight('#ffb27a', 0, 11, 1.7);
+  workLight.position.set(WC.x - 1.5, 3.0, WC.z - 0.5);
+  scene.add(workLight);
+
+  /* ---------------- Camera path: hero → workshop → plant room → room → overview ---------------- */
   const KP = [
-    V(19, 33, 41),      // 0 hero
-    V(2, 14, 20),
-    V(-5.2, 8.2, 9.2),  // 1 engineering — AHU
-    V(-15, 10, 17.5),
-    V(-25, 11, 16),     // 2 experience — plant
-    V(-2, 8.5, 13),
+    V(12, 37, 47),      // 0 hero
+    V(-10, 17, 28),
+    WSP,                // 1 engineering — the workshop
+    V(-12, 12, 19),
+    V(-9.5, 16, 20),    // 2 experience — air handler + boiler plant, one frame
+    V(3, 9, 14),
     V(23.6, 5.8, 12.6), // 3 design — room + lamp
-    V(16, 18, 30),
-    V(-28, 30, 36),     // 4 overview
+    V(14, 18, 31),
+    V(-36, 33, 45),     // 4 overview
   ];
   const KT = [
-    V(-1, 0, -1),
-    V(-8, 1.2, -2),
-    V(-14.8, 1.2, -3.2),
-    V(-15.5, 1.0, 0),
-    V(-15.2, 0.7, 2.4),
-    V(6, 2.6, -2.5),
+    V(-7, 0, -1),
+    V(-22, 1.2, 1),
+    WST,
+    V(-19, 1.0, 1),
+    V(-16.5, 0.2, 1.2),
+    V(5, 2.6, -2.5),
     V(15.6, 1.4, 3.2),
-    V(8, 1, 1),
-    V(2, -1, -1),
+    V(6, 1, 1),
+    V(-6, -1, -1),
   ];
   if (PHONE) {
-    KP[0].set(44, 60, 30); KT[0].set(-2, -1, 0);
-    KP[2].set(-8.0, 7.5, 8.5); KT[2].set(-14.6, 1.6, -3.0);
-    KP[4].set(-27, 13, 19); KT[4].set(-16.5, 0.6, 3.2);
+    KP[0].set(38, 64, 34); KT[0].set(-8, -1, 0);
+    KP[4].set(-9, 25, 27); KT[4].set(-16, 0.4, 1.8);
     KP[6].set(21.5, 6.2, 13.5); KT[6].set(16, 1.6, 3.2);
-    KP[8].set(-24, 42, 50); KT[8].set(1, -2, 0);
+    KP[8].set(-28, 44, 54); KT[8].set(-4, -2, 0);
   }
+  // a slow glide while you read: offset of camera / target across a station's dwell
+  const GLIDE = [null, [V(0.8, -0.4, -0.8), V(0.4, 0, 0)], [V(-3.2, 0, 0.6), V(-2.2, 0, 0.6)], null, null];
   const posCurve = new THREE.CatmullRomCurve3(KP, false, 'centripetal');
   const tgtCurve = new THREE.CatmullRomCurve3(KT, false, 'centripetal');
   // framing: where on screen the subject sits (fraction of width/height to shift the image)
   const FRAME = PHONE
     ? [[0, -0.17], [0, 0.17], [0, 0.17], [0, 0.17], [0, 0.03]]
-    : [[0.1, -0.17], [0.2, 0.02], [0.2, 0.02], [0.2, 0.02], [0, -0.02]];
+    : [[0.1, -0.17], [0.2, -0.04], [0.24, -0.04], [0.2, 0.02], [0, -0.02]];
 
   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   // S (scroll stations) → u (camera parameter) with dwell at each station
@@ -658,13 +705,28 @@ function start() {
     const i = Math.min(3, Math.floor(S)), f = S - i;
     return i + smooth(0.24, 0.76, f);
   }
+  // base camera pose for a camera parameter uu and scroll position SS (no parallax, no intro)
+  function basePose(uu, SS, outP, outT) {
+    const tt = Math.min(1, Math.max(0, uu / 4));
+    posCurve.getPoint(tt, outP);
+    tgtCurve.getPoint(tt, outT);
+    const i = Math.round(SS), x = SS - i, g = GLIDE[i];
+    if (g) {
+      const w = Math.max(-1, Math.min(1, x / 0.3)) * (1 - smooth(0.3, 0.5, Math.abs(x)));
+      outP.addScaledVector(g[0], w); outT.addScaledVector(g[1], w);
+    }
+  }
+  function frameOffset(uu) {
+    const i0 = Math.min(3, Math.floor(uu)), f = uu - i0;
+    return [FRAME[i0][0] + (FRAME[i0 + 1][0] - FRAME[i0][0]) * f, FRAME[i0][1] + (FRAME[i0 + 1][1] - FRAME[i0][1]) * f];
+  }
 
   /* ---------------- HTML tags projected from the model ---------------- */
   const TAGS = [
-    { k: 'OA', t: 'Outside air', p: V(-22.4, 3.0, -3.5), s: 1 },
-    { k: 'SF-1', t: 'Supply fan', p: V(-13.3, 2.6, -2.3), s: 1 },
-    { k: 'HC-1', t: 'Heating coil', p: V(-15.4, 3.15, -2.6), s: 1 },
-    { k: 'AHU-1', t: 'Air-handling unit', p: V(-18.6, 3.0, -2.2), s: 1 },
+    ...wsTags,
+    { k: 'AHU-1', t: 'Air-handling unit', p: V(-18.6, 3.0, -2.2), s: 2 },
+    { k: 'SF-1', t: 'Supply fan', p: V(-13.3, 2.6, -2.3), s: 2 },
+    { k: 'HC-1', t: 'Heating coil', p: V(-15.4, 3.15, -2.6), s: 2 },
     { k: 'B-1', t: 'Boiler', p: V(-19.2, 2.7, 5.5), s: 2 },
     { k: 'P-1', t: 'Hot-water pump', p: V(-16.6, 1.15, 5.5), s: 2 },
     { k: 'HWS', t: 'Hot-water supply', p: V(-12.2, 2.9, 5.5), s: 2 },
@@ -695,8 +757,40 @@ function start() {
     camera.updateProjectionMatrix();
     pxUniform.value = (H * renderer.getPixelRatio() * 0.5) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   }
-  window.addEventListener('resize', () => resize(false));
+  /* Keep pines from poking through the name: hide any tree that lands on the title in the hero frame */
+  const heroCam = camera.clone();
+  const tp = V(), hp = V(), ht = V();
+  function cullTrees() {
+    let ws = [...document.querySelectorAll('#name .w')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+    // baking the stills (title hidden): keep the band where the title sits on the live page clear
+    if (!ws.length && STILL !== null) ws = [{ left: W * 0.12, right: W * 0.88, top: H * 0.08, bottom: H * 0.4 }];
+    if (!ws.length || !trees) return;
+    const pad = 18;
+    const L = Math.min(...ws.map((r) => r.left)) - pad, R = Math.max(...ws.map((r) => r.right)) + pad;
+    const T = Math.min(...ws.map((r) => r.top)) - pad, B = Math.max(...ws.map((r) => r.bottom)) + pad;
+    basePose(0, 0, hp, ht);
+    heroCam.aspect = W / H; heroCam.position.copy(hp); heroCam.lookAt(ht);
+    const [fx, fy] = frameOffset(0);
+    heroCam.setViewOffset(W, H, -fx * W, fy * H, W, H);
+    heroCam.updateMatrixWorld(); heroCam.updateProjectionMatrix();
+    const m4 = new THREE.Matrix4();
+    trees.userData.spots.forEach(([x, z, s], i) => {
+      let hit = false;
+      for (const [dx, dy] of [[0, 3.8], [-1.2, 0.6], [1.2, 0.6], [0, 2.2], [-0.8, 2.2], [0.8, 2.2], [0, 0]]) {
+        tp.set(x + dx * s, -0.6 + dy * s, z).project(heroCam);
+        const sx = (tp.x * 0.5 + 0.5) * W, sy = (-tp.y * 0.5 + 0.5) * H;
+        if (sx > L && sx < R && sy > T && sy < B) { hit = true; break; }
+      }
+      const k = hit ? 0.0001 : s;
+      m4.makeScale(k, k, k).setPosition(x, -0.6, z); trees.setMatrixAt(i, m4);
+    });
+    trees.instanceMatrix.needsUpdate = true;
+    renderer.shadowMap.needsUpdate = true;
+  }
+  window.addEventListener('resize', () => { resize(false); cullTrees(); });
   resize(true);
+  cullTrees();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(cullTrees);
 
   /* ---------------- Pointer parallax (desktop only) ---------------- */
   const ptr = { x: 0, y: 0, sx: 0, sy: 0 };
@@ -704,7 +798,7 @@ function start() {
 
   /* ---------------- Loop ---------------- */
   const clock = new THREE.Clock();
-  let u = STILL !== null ? STILL : 0, time = STILL !== null ? 9 : 0, intro = STILL !== null ? 1 : 0;
+  let u = STILL !== null ? STILL : 0, Ss = u, time = STILL !== null ? 9 : 0, intro = STILL !== null ? 1 : 0;
   const introFrom = V(0, 88, 0.01), introTgt = V(0, 0, 0);
   const camPos = V(), camTgt = V(), right = V(), upv = V(), fwd = V();
   let ledTimer = 0, frames = 0, fpsT = 0;
@@ -717,14 +811,14 @@ function start() {
     if (STILL === null) time += dt;
     const S = STILL !== null ? STILL : (window.SYS ? window.SYS.getS() : 0);
     const goal = dwell(S);
-    u += (goal - u) * (STILL !== null ? 1 : 1 - Math.exp(-dt * 4.2));
+    const ease = STILL !== null ? 1 : 1 - Math.exp(-dt * 4.2);
+    u += (goal - u) * ease;
+    Ss += (S - Ss) * ease;
     if (intro < 1) intro = Math.min(1, intro + dt / 3.2);
     const ie = 1 - Math.pow(1 - intro, 3);
 
     // camera
-    const tt = Math.min(1, Math.max(0, u / 4));
-    posCurve.getPoint(tt, camPos);
-    tgtCurve.getPoint(tt, camTgt);
+    basePose(u, Ss, camPos, camTgt);
     // gentle life: breathing drift + pointer parallax
     ptr.sx += (ptr.x - ptr.sx) * 0.05; ptr.sy += (ptr.y - ptr.sy) * 0.05;
     fwd.copy(camTgt).sub(camPos).normalize();
@@ -738,9 +832,7 @@ function start() {
     camera.lookAt(camTgt);
 
     // framing (subject to the right on desktop, up on phones)
-    const i0 = Math.min(3, Math.floor(u)), f = u - i0;
-    const fx = FRAME[i0][0] + (FRAME[i0 + 1][0] - FRAME[i0][0]) * f;
-    const fy = FRAME[i0][1] + (FRAME[i0 + 1][1] - FRAME[i0][1]) * f;
+    const [fx, fy] = frameOffset(u);
     camera.setViewOffset(W, H, -fx * W * ie, fy * H * ie, W, H);
 
     // the system comes alive as you arrive at each station
@@ -748,6 +840,8 @@ function start() {
     lampLight.intensity = 3 + 10 * near(3) + 4 * near(4);
     shadeMat.emissiveIntensity = 0.45 + 0.6 * near(3);
     plantLight.intensity = 9 * near(2);
+    workLight.intensity = 7 * near(1);
+    if (WS && WS.update) WS.update(time, dt, near(1));
     snow.uniforms.uT.value = time;
     snow.uniforms.uA.value = 0.5 + 0.5 * Math.max(near(0), near(4));
     sun.intensity = 2.6 - 0.5 * near(4);
@@ -768,7 +862,8 @@ function start() {
 
     renderer.render(scene, camera);
 
-    // tags
+    // tags (labels that would collide are lifted on a longer stem)
+    const placed = [];
     for (const tg of TAGS) {
       let o = Math.max(0, 1 - Math.abs(u - tg.s) * 2.6) * ie;
       if (STILL !== null) o = 0;
@@ -778,6 +873,28 @@ function start() {
       if (!PHONE && x < W * 0.54) o *= Math.max(0, (x - W * 0.47) / (W * 0.07));
       if (x > W - 150) o *= Math.max(0, (W - 40 - x) / 110);
       if (PHONE && y > H * 0.3) o *= Math.max(0, 1 - (y - H * 0.3) / (H * 0.05));
+      let lift = 0;
+      if (o > 0.02) {
+        if (!tg.w) { tg.w = tg.el.firstChild.offsetWidth; tg.h = tg.el.firstChild.offsetHeight; tg.stem = tg.el.children[1]; tg.base = tg.stem.offsetHeight; tg.lift = 0; }
+        const x0 = x - tg.w / 2 - 4, x1 = x + tg.w / 2 + 4;
+        let top = y - tg.base - 7 - tg.h;
+        for (let pass = 0; pass < 3; pass++) {
+          let moved = false;
+          for (const r of placed) {
+            if (x0 < r[1] && x1 > r[0] && top < r[3] && top + tg.h > r[2]) { top = r[2] - tg.h - 4; moved = true; }
+          }
+          if (!moved) break;
+        }
+        lift = Math.max(0, (y - tg.base - 7 - tg.h) - top);
+        placed.push([x0, x1, top, top + tg.h]);
+      }
+      if (o > 0.02) {
+        tg.lift += (lift - tg.lift) * 0.25;
+        if (Math.abs(tg.lift - (tg.lastLift || 0)) > 0.5) { tg.stem.style.height = (tg.base + tg.lift).toFixed(0) + 'px'; tg.lastLift = tg.lift; }
+      }
+      if (tg.w) { const l = x - tg.w / 2, r = W - (x + tg.w / 2); o *= Math.max(0, Math.min(1, (l - 6) / 24, (r - 6) / 24)); }
+      const topY = y - (tg.base || 0) - (tg.lift || 0) - 7 - (tg.h || 0);
+      if (topY < 76) o *= Math.max(0, (topY - 60) / 16); // keep clear of the header
       if (o > 0.005 || tg.o > 0.005) {
         tg.el.style.opacity = o.toFixed(3);
         tg.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;

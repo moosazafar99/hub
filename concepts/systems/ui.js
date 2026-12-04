@@ -13,6 +13,7 @@
   var scrimHero = document.querySelector('.scrim-hero');
   var scrimSide = document.querySelector('.scrim-side');
   var scrimEnd = document.querySelector('.scrim-end');
+  var gaps = [].slice.call(document.querySelectorAll('.transit p'));
   var N = secs.length;
   var centers = [], vh = 0, S = 0, lastActive = -1, queued = false;
 
@@ -58,6 +59,12 @@
       stills.forEach(function (im, i) { im.classList.toggle('on', i === active); });
       root.classList.toggle('at-hero', active === 0);
       lastActive = active;
+    }
+    /* between two stations, the next one's number and a line about the move */
+    for (var g = 0; g < gaps.length; g++) {
+      var f = S - g, go = smooth(0.3, 0.42, f) * (1 - smooth(0.6, 0.72, f));
+      gaps[g].style.opacity = go.toFixed(3);
+      if (!rm) gaps[g].style.transform = (window.innerWidth > 760 ? 'translateY(-50%) ' : '') + 'translate3d(0,' + ((0.5 - f) * 50).toFixed(1) + 'px,0)';
     }
     if (railFill) railFill.style.height = (clamp(S / (N - 1), 0, 1) * 100).toFixed(2) + '%';
     scrimHero.style.opacity = (1 - smooth(0.2, 0.6, S)).toFixed(3);

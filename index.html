@@ -2,14 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Moosa Zafar — Mechanical Design Engineer, E.I.T. — Edmonton</title>
 <meta name="description" content="Moosa Zafar is a mechanical design engineer (E.I.T.) at AECOM in Edmonton, Alberta, working on HVAC, hydronic and building-controls design for water-treatment and transit infrastructure.">
 <meta name="author" content="Moosa Zafar">
 <link rel="canonical" href="https://moosazafar.com/">
-<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f2efe8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0f14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0c0f14" media="(prefers-color-scheme: light)">
 
 <!-- Link previews (LinkedIn, iMessage, Slack, X). Without these a shared
      link renders as a bare grey box with just the URL. -->
@@ -29,30 +28,34 @@
 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-
-<!-- Fonts are self-hosted (see site.css). Not preloaded: measured on a
-     throttled phone, a preload competed with the stylesheet and the
-     portrait and painted the page ~0.3 s later. -->
-<link rel="stylesheet" href="/assets/site.css?v=1.7.0">
-
+<link rel="preload" href="/assets/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/home/systems.css">
 <script>
-  /* Bootstrap. Runs before paint. There is no preloader any more: the
-     page shows on first paint. The failsafe stays for the scroll
-     reveals, which hide content until site.js marks it visible — if
-     assets/site.js never arrives, this forces every element to its
-     final visible state. */
+  /* Decide the rendering path before first paint.
+     .static = still images instead of WebGL (reduced motion, or no WebGL). */
   (function () {
-    var d = document.documentElement;
-    d.className += ' js';
-
-    setTimeout(function () {
-      if (!window.__siteReady) {
-        d.classList.add('failsafe');
-      }
-    }, 2500);
+    var root = document.documentElement;
+    var still = /[?&]still=/.test(location.search);
+    var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function hasGL() {
+      try {
+        var c = document.createElement('canvas');
+        return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+      } catch (e) { return false; }
+    }
+    root.classList.add('js');
+    if (rm) root.classList.add('rm');
+    if (still) root.classList.add('still');
+    if ((rm && !still) || !hasGL()) root.classList.add('static');
   })();
 </script>
-
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
 <!-- Instant section pages: Chromium browsers prerender a section page as
      soon as its link is hovered or pressed. Others ignore this block;
      site.js gives them a plain prefetch once the page has loaded. -->
@@ -60,264 +63,149 @@
 {"prerender":[{"source":"list","urls":["/engineering/","/design/","/experience/"],"eagerness":"moderate"}]}
 </script>
 </head>
+<body>
 
-<body class="home">
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#engineering">Skip to the three sections</a>
 
-<div id="grain" aria-hidden="true"></div>
-<div id="cdot" aria-hidden="true"></div><div id="cring" aria-hidden="true"></div>
-<div class="sprog" aria-hidden="true"></div>
+<!-- WebGL stage -->
+<canvas id="gl" aria-hidden="true"></canvas>
 
-<div id="page">
-
-  <!-- Photography is deliberately NOT linked anywhere on the site: it is
-       a standalone page that points at the Instagram accounts. -->
-  <nav aria-label="Primary">
-    <a href="/" class="nlogo">Moosa Zafar</a>
-    <ul class="nr">
-      <li class="nsect"><a href="/engineering/" class="nlink">Engineering</a></li>
-      <li class="nsect"><a href="/design/" class="nlink">Design &amp; Making</a></li>
-      <li class="nsect"><a href="/experience/" class="nlink">Experience</a></li>
-      <li class="ndiv" aria-hidden="true"></li>
-      <li><a href="/Moosa-Zafar-Resume.pdf" class="nlink">Résumé ↓</a></li>
-    </ul>
-  </nav>
-
-  <main id="main">
-
-    <!-- ═════════════════════════════════════════════════════════════
-         HOME, v2.0 — built to be read in one order:
-           1. who (name + one sentence)        — the hero
-           2. where to go (three doors)        — the only choice to make
-           3. proof (four numbers)
-           4. the best work, one at a time     — spotlights
-           5. everything else (index), then contact
-         Gold is kept for the things to click. Nothing else uses it.
-         ═════════════════════════════════════════════════════════════ -->
-
-    <!-- ── 1. HERO ────────────────────────────────────────────────
-         The canvas behind it is air: streamlines flowing past an
-         obstacle that follows the cursor (potential flow past a
-         cylinder, see site.js "airflow"). With no mouse it drifts on
-         its own; under reduced motion it is drawn once and holds still.
-         ─────────────────────────────────────────────────────────── -->
-    <section class="fx-hero" aria-labelledby="hname">
-      <canvas id="flow" aria-hidden="true"></canvas>
-
-      <div class="fx-in">
-        <p class="fx-kicker"><span class="fx-dot" aria-hidden="true"></span>Mechanical design engineer, E.I.T. · Edmonton</p>
-
-        <h1 class="fx-name" id="hname">
-          <span class="hrow"><span class="hspan">Moosa</span></span>
-          <span class="hrow"><span class="hspan"><em>Zafar</em></span></span>
-        </h1>
-
-        <p class="fx-line">
-          I design the <b>air, water and controls</b> inside public
-          infrastructure — and build the tools that make the work faster.
-        </p>
-
-        <div class="fx-cta">
-          <a class="btn-solid" href="#doors">See the work <span aria-hidden="true">↓</span></a>
-          <a class="fx-sub" href="/Moosa-Zafar-Resume.pdf">Résumé (PDF)</a>
-        </div>
-      </div>
-
-      <figure class="fx-me">
-        <picture>
-          <source srcset="/images/profile.webp" type="image/webp">
-          <img src="/images/profile.jpg" alt="Moosa Zafar" width="800" height="800" fetchpriority="high" decoding="async">
-        </picture>
-        <figcaption>E.I.T., APEGA · AECOM</figcaption>
-      </figure>
-
-      <p class="fx-hint" aria-hidden="true"><span class="fx-hint-m">Move your cursor — the air flows around it</span><span class="fx-hint-t">Supply air, moving</span></p>
-      <a class="fx-scroll" href="#doors" aria-hidden="true" tabindex="-1"><span></span>Scroll</a>
-    </section>
-
-    <!-- ── 2. THREE DOORS ─────────────────────────────────────────
-         The one decision on the page. On a wide screen the hovered or
-         focused panel opens and the others fold; on a phone they stack
-         and every panel shows its text.
-         ─────────────────────────────────────────────────────────── -->
-    <section class="doors-wrap" id="doors" aria-labelledby="doors-h">
-      <h2 class="doors-h" id="doors-h"><span>Pick a door</span><span class="doors-k">Three ways into the work</span></h2>
-      <div class="doors">
-        <a class="door door-cut is-open" href="/engineering/">
-          <span class="door-bg vt-eng"><img src="/images/arc-40m.webp" alt="" width="639" height="829" loading="lazy" decoding="async"></span>
-          <span class="door-n">01</span>
-          <span class="door-v" aria-hidden="true">Engineering</span>
-          <span class="door-body">
-            <span class="door-t">Engineering</span>
-            <span class="door-d">A magnetic probe holder you can take apart in 3D, a duct-pressure calculator you can run in the browser, and bridge data tools.</span>
-            <span class="door-chips"><span>3 projects</span><span>Interactive 3D</span><span>Live demo</span></span>
-            <span class="door-go"><span class="door-go-l">Open Engineering</span> <span aria-hidden="true">→</span></span>
-          </span>
-        </a>
-        <a class="door door-photo" href="/experience/">
-          <span class="door-bg"><img src="/images/work/giant-head.webp" alt="" width="960" height="720" loading="lazy" decoding="async"></span>
-          <span class="door-n">02</span>
-          <span class="door-v" aria-hidden="true">Experience</span>
-          <span class="door-body">
-            <span class="door-t">Experience</span>
-            <span class="door-d">HVAC and controls on a water treatment plant, an LRT extension, transit stations and a northern water intake. Before that, 350+ structures inspected.</span>
-            <span class="door-chips"><span>AECOM</span><span>NWT to Washington</span><span>Since 2023</span></span>
-            <span class="door-go"><span class="door-go-l">Open Experience</span> <span aria-hidden="true">→</span></span>
-          </span>
-        </a>
-        <a class="door door-cut" href="/design/">
-          <span class="door-bg vt-design"><img src="/images/shade-flames.webp" alt="" width="533" height="830" loading="lazy" decoding="async"></span>
-          <span class="door-n">03</span>
-          <span class="door-v" aria-hidden="true">Design &amp; Making</span>
-          <span class="door-body">
-            <span class="door-t">Design &amp; Making</span>
-            <span class="door-d">Lamps, fixtures and printed parts — designed in CAD, then actually made and used.</span>
-            <span class="door-chips"><span>3D printing</span><span>In progress</span></span>
-            <span class="door-go"><span class="door-go-l">Open Design &amp; Making</span> <span aria-hidden="true">→</span></span>
-          </span>
-        </a>
-      </div>
-    </section>
-
-    <!-- ── 3. PROOF ──────────────────────────────────────────────
-         The numbers count up once, when they come into view. The real
-         values are in the markup, so without script they just show.
-         ─────────────────────────────────────────────────────────── -->
-    <section class="proof" aria-label="In numbers">
-      <div class="pf"><span class="pf-n" data-to="4">4</span><span class="pf-l">Infrastructure projects at AECOM</span></div>
-      <div class="pf"><span class="pf-n" data-to="350" data-suf="+">350+</span><span class="pf-l">Sign structures inspected</span></div>
-      <div class="pf"><span class="pf-n" data-to="100" data-suf="+">100+</span><span class="pf-l">Hours a year saved by my Excel tools</span></div>
-      <div class="pf"><span class="pf-n" data-to="3">3</span><span class="pf-l">Tools built and online</span></div>
-    </section>
-
-    <!-- ── 4. SPOTLIGHTS ─────────────────────────────────────────
-         The best work, one per screen. Each picture wipes open as it
-         scrolls in (CSS scroll-driven animation where supported).
-         ─────────────────────────────────────────────────────────── -->
-    <section class="spots" aria-labelledby="spots-h">
-      <h2 class="sec-eyebrow spots-h" id="spots-h">Start here</h2>
-
-      <article class="spot">
-        <a class="spot-img spot-cut" href="/engineering/arc-40m/" tabindex="-1" aria-hidden="true">
-          <img src="/images/arc-40m.webp" alt="" width="639" height="829" loading="lazy" decoding="async">
-          <span class="spot-badge">Interactive 3D</span>
-        </a>
-        <div class="spot-txt">
-          <p class="spot-k">01 · Engineering · 2026</p>
-          <h3 class="spot-t"><a href="/engineering/arc-40m/">Take the ARC 40M probe holder apart</a></h3>
-          <p class="spot-d">A spring-loaded magnetic holder for ultrasonic pipe scanning, reverse-engineered from a damaged unit and redesigned. Spin it, explode it, look inside the wheel.</p>
-          <a class="btn-solid" href="/engineering/arc-40m/">Open the 3D model <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
-
-      <article class="spot spot-r">
-        <a class="spot-img" href="/experience/#giant-mine" tabindex="-1" aria-hidden="true">
-          <img src="/images/work/giant-mine.webp" alt="" width="960" height="640" loading="lazy" decoding="async">
-          <span class="spot-cred">Photo: CambridgeBayWeather, CC BY-SA 4.0</span>
-        </a>
-        <div class="spot-txt">
-          <p class="spot-k">02 · Experience · Yellowknife, NT</p>
-          <h3 class="spot-t"><a href="/experience/#giant-mine">Giant Mine Remediation — Water Treatment Plant</a></h3>
-          <p class="spot-d">Mechanical support from design revisions through construction: HVAC and hydronic model revisions, propane line sizing to CSA B149, first-pass submittal review.</p>
-          <a class="btn-line" href="/experience/">All projects <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
-
-      <article class="spot">
-        <a class="spot-img" href="/engineering/esp-calculator/" tabindex="-1" aria-hidden="true">
-          <img src="/images/esp-calculator-snip.webp" alt="" width="900" height="811" loading="lazy" decoding="async">
-          <span class="spot-badge">Try it</span>
-        </a>
-        <div class="spot-txt">
-          <p class="spot-k">03 · Engineering · 2025</p>
-          <h3 class="spot-t"><a href="/engineering/esp-calculator/">Run a duct pressure calculation in your browser</a></h3>
-          <p class="spot-d">The desktop tool I wrote to replace a daily spreadsheet, with a playable example duct run on the page.</p>
-          <a class="btn-line" href="/engineering/esp-calculator/">Open the calculator <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
-    </section>
-
-    <!-- ── INDEX ───────────────────────────────────────────────────
-         Everything on the site in one list. Hovering a row with a mouse
-         floats its picture beside the cursor (site.js, "index preview");
-         on touch screens each row shows a small thumbnail instead. The
-         filter buttons only work with site.js; without it every row
-         shows and the buttons stay hidden.
-         To add a row: copy an <li class="xr">, set data-cat to eng,
-         design or exp, and point data-img at a picture.
-         ─────────────────────────────────────────────────────────────── -->
-    <section class="xidx" aria-labelledby="idx-h">
-      <div class="sec-hd">
-        <h2 class="sec-h" id="idx-h">Everything</h2>
-        <div class="xf" role="group" aria-label="Filter the index" hidden>
-          <button type="button" class="xf-b" data-f="all" aria-pressed="true">All</button>
-          <button type="button" class="xf-b" data-f="eng" aria-pressed="false">Engineering</button>
-          <button type="button" class="xf-b" data-f="design" aria-pressed="false">Design</button>
-          <button type="button" class="xf-b" data-f="exp" aria-pressed="false">Experience</button>
-        </div>
-      </div>
-      <ol class="xl">
-        <li class="xr" data-cat="exp"><a href="/experience/#giant-mine" data-img="/images/work/giant-mine-sm.webp">
-          <span class="xr-n">01</span><img class="xr-th" src="/images/work/giant-mine-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
-          <span class="xr-t">Giant Mine Water Treatment Plant</span>
-          <span class="xr-c">Experience</span><span class="xr-y">2024 –</span></a></li>
-        <li class="xr" data-cat="eng"><a href="/engineering/arc-40m/" data-img="/images/arc-40m.webp" data-cut>
-          <span class="xr-n">02</span><img class="xr-th xr-cut" src="/images/arc-40m.webp" alt="" width="639" height="829" loading="lazy" decoding="async">
-          <span class="xr-t">ARC 40M Probe Holder, in 3D</span>
-          <span class="xr-c">Engineering</span><span class="xr-y">2026</span></a></li>
-        <li class="xr" data-cat="exp"><a href="/experience/#capital-line" data-img="/images/work/capital-line-sm.webp">
-          <span class="xr-n">03</span><img class="xr-th" src="/images/work/capital-line-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
-          <span class="xr-t">Capital Line South LRT</span>
-          <span class="xr-c">Experience</span><span class="xr-y">2024 –</span></a></li>
-        <li class="xr" data-cat="eng"><a href="/engineering/esp-calculator/" data-img="/images/esp-calculator-snip.webp">
-          <span class="xr-n">04</span><img class="xr-th" src="/images/esp-calculator-snip.webp" alt="" width="900" height="811" loading="lazy" decoding="async">
-          <span class="xr-t">HVAC ESP Calculator</span>
-          <span class="xr-c">Engineering</span><span class="xr-y">2025</span></a></li>
-        <li class="xr" data-cat="exp"><a href="/experience/#fort-smith" data-img="/images/work/fort-smith-sm.webp">
-          <span class="xr-n">05</span><img class="xr-th" src="/images/work/fort-smith-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
-          <span class="xr-t">Fort Smith Water Intake &amp; Lift Station</span>
-          <span class="xr-c">Experience</span><span class="xr-y">2024 –</span></a></li>
-        <li class="xr" data-cat="design"><a href="/design/" data-img="/images/shade-flames.webp" data-cut>
-          <span class="xr-n">06</span><img class="xr-th xr-cut" src="/images/shade-flames.webp" alt="" width="533" height="830" loading="lazy" decoding="async">
-          <span class="xr-t">Printed lamp shades</span>
-          <span class="xr-c">Design &amp; Making</span><span class="xr-y">Soon</span></a></li>
-        <li class="xr" data-cat="exp"><a href="/experience/#i-405" data-img="/images/work/i-405-sm.webp">
-          <span class="xr-n">07</span><img class="xr-th" src="/images/work/i-405-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
-          <span class="xr-t">I-405 Bus Rapid Transit Stations</span>
-          <span class="xr-c">Experience</span><span class="xr-y">2026 –</span></a></li>
-        <li class="xr" data-cat="exp"><a href="/experience/#bridges" data-img="/images/work/low-level-bridge-sm.webp">
-          <span class="xr-n">08</span><img class="xr-th" src="/images/work/low-level-bridge-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
-          <span class="xr-t">Bridge Inspection Programs</span>
-          <span class="xr-c">Experience</span><span class="xr-y">2023 – 25</span></a></li>
-        <li class="xr" data-cat="eng"><a href="/engineering/bridge-data-tools/" data-img="/images/work/low-level-bridge-sm.webp">
-          <span class="xr-n">09</span><img class="xr-th" src="/images/work/low-level-bridge-sm.webp" alt="" width="480" height="320" loading="lazy" decoding="async">
-          <span class="xr-t">Bridge Inspection Data Tools</span>
-          <span class="xr-c">Engineering</span><span class="xr-y">2023 – 26</span></a></li>
-      </ol>
-      <p class="xidx-note">Project photos are by other photographers, credited on the <a href="/experience/#credits">Experience page</a>.</p>
-    </section>
-
-    <section class="contact" aria-labelledby="contact-h">
-      <h2 class="sec-eyebrow" id="contact-h">Contact</h2>
-      <p class="contact-line">
-        Working on something with air, water or controls in it?<br>
-        <a href="mailto:moosazafar@gmail.com">Email me</a>.
-      </p>
-      <ul class="contact-links">
-        <li><a href="mailto:moosazafar@gmail.com">moosazafar@gmail.com</a></li>
-        <li><a href="https://www.linkedin.com/in/mmoosazafar" target="_blank" rel="noopener">LinkedIn ↗</a></li>
-        <li><a href="/Moosa-Zafar-Resume.pdf">Résumé ↓</a></li>
-      </ul>
-    </section>
-
-  </main>
-
-  <footer>
-    <p>© <span id="yr">2026</span> Moosa Zafar</p>
-    <p>Edmonton, Alberta</p>
-  </footer>
+<!-- Static fallback: pre-rendered stills of the same model, one per station -->
+<div class="stills" aria-hidden="true">
+  <img data-i="0" src="/home/still-0.jpg" alt="" loading="lazy" decoding="async">
+  <img data-i="1" src="/home/still-1.jpg" alt="" loading="lazy" decoding="async">
+  <img data-i="2" src="/home/still-2.jpg" alt="" loading="lazy" decoding="async">
+  <img data-i="3" src="/home/still-3.jpg" alt="" loading="lazy" decoding="async">
+  <img data-i="4" src="/home/still-4.jpg" alt="" loading="lazy" decoding="async">
 </div>
 
+<div class="scrim scrim-hero" aria-hidden="true"></div>
+<div class="scrim scrim-side" aria-hidden="true"></div>
+<div class="scrim scrim-end" aria-hidden="true"></div>
+
+<!-- Equipment tags, projected from the 3D model (decorative) -->
+<div class="tags" aria-hidden="true"></div>
+
+<!-- Between stations: what comes next, so there is always one thing to read (decorative; the sections carry the content) -->
+<div class="transit" aria-hidden="true">
+  <p data-g="0"><span class="t-num">01</span><span class="t-txt"><b>Engineering</b>Down to the workshop wing, where the tools get made.</span></p>
+  <p data-g="1"><span class="t-num">02</span><span class="t-txt"><b>Experience</b>Over the low wall into the plant room: air handler and boiler.</span></p>
+  <p data-g="2"><span class="t-num">03</span><span class="t-txt"><b>Design &amp; Making</b>Along the supply duct, across the offices, to the lamp.</span></p>
+  <p data-g="3"><span class="t-num">04</span><span class="t-txt"><b>Contact</b>Back up, to see the whole system at once.</span></p>
+</div>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="Moosa Zafar — back to top">
+    <span class="brand-mark">MZ</span><span class="brand-name">Moosa Zafar</span>
+  </a>
+  <nav class="menu" aria-label="Primary">
+    <a href="/engineering/">Engineering</a>
+    <a href="/experience/">Experience</a>
+    <a href="/design/"><span class="long">Design &amp; Making</span><span class="short">Design</span></a>
+    <a class="menu-cv" href="/Moosa-Zafar-Resume.pdf">Résumé</a>
+  </nav>
+</header>
+
+<!-- The "riser": progress through the system -->
+<nav class="rail" aria-label="Sections on this page">
+  <span class="rail-line" aria-hidden="true"><span class="rail-fill"></span></span>
+  <a href="#top" data-i="0"><i aria-hidden="true"></i><span>Start</span></a>
+  <a href="#engineering" data-i="1"><i aria-hidden="true"></i><span>Engineering</span></a>
+  <a href="#experience" data-i="2"><i aria-hidden="true"></i><span>Experience</span></a>
+  <a href="#design" data-i="3"><i aria-hidden="true"></i><span>Design &amp; Making</span></a>
+  <a href="#contact" data-i="4"><i aria-hidden="true"></i><span>Contact</span></a>
+</nav>
+
+<main>
+  <!-- 00 · Opening frame -->
+  <section class="stop hero" id="top" data-i="0" aria-labelledby="name">
+    <div class="pin pin-name">
+      <h1 id="name"><span class="w"><span>Moosa</span></span> <span class="w"><span>Zafar</span></span></h1>
+    </div>
+    <div class="pin pin-copy">
+      <div class="hero-copy">
+        <p class="eyebrow">Mechanical design engineer, E.I.T. &middot; Edmonton, Alberta</p>
+        <p class="lede">I design the air, water and controls inside public infrastructure — and build the tools that make the work faster.</p>
+        <a class="btn" href="#engineering">Follow the system <span class="arr" aria-hidden="true">↓</span></a>
+      </div>
+      <p class="scroll-hint" aria-hidden="true"><span></span>Scroll to follow the air</p>
+    </div>
+  </section>
+
+  <!-- 01 · Engineering, in the workshop -->
+  <section class="stop" id="engineering" data-i="1" aria-labelledby="h-eng">
+    <div class="pin">
+      <div class="panel">
+        <p class="kicker"><span class="num">01</span> Station: the workshop</p>
+        <h2 id="h-eng">Engineering</h2>
+        <p class="sub">Where I build my own tools.</p>
+        <p class="body">The ARC 40M probe holder — a spring-loaded magnetic holder for ultrasonic pipe scanning, redesigned and modelled so you can turn it in 3D. An HVAC external static pressure calculator in Python. Excel VBA tools for bridge inspection data.</p>
+        <a class="btn" href="/engineering/">Open Engineering <span class="arr" aria-hidden="true">→</span></a>
+        <ul class="sublinks">
+          <li><a href="/engineering/arc-40m/">ARC 40M probe holder (3D)</a></li>
+          <li><a href="/engineering/esp-calculator/">HVAC ESP calculator</a></li>
+          <li><a href="/engineering/bridge-data-tools/">Bridge inspection data tools</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 · Experience, at the air handler and the hot-water plant -->
+  <section class="stop" id="experience" data-i="2" aria-labelledby="h-exp">
+    <div class="pin">
+      <div class="panel">
+        <p class="kicker"><span class="num">02</span> Station: the plant room</p>
+        <h2 id="h-exp">Experience</h2>
+        <p class="sub">Air, water and controls for public infrastructure.</p>
+        <p class="body">Mechanical design support at AECOM, Edmonton — calculations, Revit models and BMS I/O lists, under senior engineering review. Before that, structures and inspection work on 350+ overhead sign structures.</p>
+        <a class="btn" href="/experience/">See Experience <span class="arr" aria-hidden="true">→</span></a>
+        <ul class="projects">
+          <li><img src="/images/work/giant-head-sm.webp" alt="" width="480" height="320" loading="lazy"><span>Giant Mine Remediation Water Treatment Plant<em>Yellowknife, NT</em></span></li>
+          <li><img src="/images/work/capital-line-sm.webp" alt="" width="480" height="320" loading="lazy"><span>Capital Line South LRT Extension<em>Edmonton</em></span></li>
+          <li><img src="/images/work/fort-smith-sm.webp" alt="" width="480" height="320" loading="lazy"><span>Fort Smith Raw Water Intake<em>Fort Smith, NT</em></span></li>
+        </ul>
+        <p class="credit">Support role, under senior engineering review. <a href="/experience/#credits">Project photos: Wikimedia Commons, credited here</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · Design & Making, in the room with the lamp -->
+  <section class="stop" id="design" data-i="3" aria-labelledby="h-des">
+    <div class="pin">
+      <div class="panel">
+        <p class="kicker"><span class="num">03</span> Station: the room</p>
+        <h2 id="h-des">Design <span class="amp">&amp;</span> Making</h2>
+        <p class="sub">Where the air ends up — and the things I make for it.</p>
+        <p class="body">3D-printed lamp shades (in progress), CAD and hands-on prototypes: the same design instincts, off the clock.</p>
+        <a class="btn" href="/design/">See Design &amp; Making <span class="arr" aria-hidden="true">→</span></a>
+        <figure class="shade">
+          <img src="/images/shade-flames.webp" alt="A 3D-printed lamp shade with twisting flame-like ribs" width="533" height="830" loading="lazy">
+          <figcaption>The real one: a printed shade, in progress.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · Contact -->
+  <section class="stop outro" id="contact" data-i="4" aria-labelledby="h-end">
+    <div class="pin">
+      <div class="panel panel-end">
+        <p class="kicker"><span class="num">04</span> End of the line</p>
+        <h2 id="h-end">Let’s talk systems.</h2>
+        <p class="body">Moosa Zafar — mechanical design engineer, E.I.T., Edmonton. B.Sc. Mechanical Engineering, University of Alberta. P.Eng. in progress.</p>
+        <a class="btn" href="mailto:moosazafar@gmail.com">Email moosazafar@gmail.com <span class="arr" aria-hidden="true">→</span></a>
+        <p class="alt">
+          <a href="/Moosa-Zafar-Resume.pdf">Résumé (PDF)</a>
+          <a href="https://www.linkedin.com/in/mmoosazafar" rel="noopener">LinkedIn</a>
+        </p>
+        <p class="foot">The building on this page is drawn in code: every duct, pipe, printer and control line. <a href="/experience/#credits">Photo credits</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/home/ui.js"></script>
+<script type="module" src="/home/systems.js" onerror="window.SYS && SYS.goStatic()"></script>
 <!-- Structured data: lets Google show this as a person result and
      associates the site with the LinkedIn profile. -->
 <script type="application/ld+json">
@@ -341,8 +229,5 @@
   "sameAs": ["https://www.linkedin.com/in/mmoosazafar"]
 }
 </script>
-
-<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
-<script src="/assets/site.js?v=1.7.0" defer></script>
 </body>
 </html>

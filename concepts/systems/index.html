@@ -59,11 +59,19 @@
 <!-- Equipment tags, projected from the 3D model (decorative) -->
 <div class="tags" aria-hidden="true"></div>
 
+<!-- Between stations: what comes next, so there is always one thing to read (decorative; the sections carry the content) -->
+<div class="transit" aria-hidden="true">
+  <p data-g="0"><span class="t-num">01</span><span class="t-txt"><b>Engineering</b>Down to the workshop wing, where the tools get made.</span></p>
+  <p data-g="1"><span class="t-num">02</span><span class="t-txt"><b>Experience</b>Over the low wall into the plant room: air handler and boiler.</span></p>
+  <p data-g="2"><span class="t-num">03</span><span class="t-txt"><b>Design &amp; Making</b>Along the supply duct, across the offices, to the lamp.</span></p>
+  <p data-g="3"><span class="t-num">04</span><span class="t-txt"><b>Contact</b>Back up, to see the whole system at once.</span></p>
+</div>
+
 <header class="top">
   <a class="brand" href="#top" aria-label="Moosa Zafar — back to top">
     <span class="brand-mark">MZ</span><span class="brand-name">Moosa Zafar</span>
   </a>
-  <nav class="menu" aria-label="Main">
+  <nav class="menu" aria-label="Primary">
     <a href="/engineering/">Engineering</a>
     <a href="/experience/">Experience</a>
     <a href="/design/"><span class="long">Design &amp; Making</span><span class="short">Design</span></a>
@@ -97,29 +105,29 @@
     </div>
   </section>
 
-  <!-- 01 · Engineering, at the air-handling unit -->
+  <!-- 01 · Engineering, in the workshop -->
   <section class="stop" id="engineering" data-i="1" aria-labelledby="h-eng">
     <div class="pin">
       <div class="panel">
-        <p class="kicker"><span class="num">01</span> Station: air-handling unit</p>
+        <p class="kicker"><span class="num">01</span> Station: the workshop</p>
         <h2 id="h-eng">Engineering</h2>
-        <p class="sub">Tools I build to make the calculations faster.</p>
-        <p class="body">An HVAC external static pressure calculator in Python, a redesigned magnetic probe holder you can turn in 3D, and Excel VBA tools for bridge inspection data.</p>
-        <a class="btn" href="/engineering/">Explore Engineering <span class="arr" aria-hidden="true">→</span></a>
+        <p class="sub">Where I build my own tools.</p>
+        <p class="body">The ARC 40M probe holder — a spring-loaded magnetic holder for ultrasonic pipe scanning, redesigned and modelled so you can turn it in 3D. An HVAC external static pressure calculator in Python. Excel VBA tools for bridge inspection data.</p>
+        <a class="btn" href="/engineering/">Open Engineering <span class="arr" aria-hidden="true">→</span></a>
         <ul class="sublinks">
-          <li><a href="/engineering/esp-calculator/">ESP calculator</a></li>
-          <li><a href="/engineering/arc-40m/">ARC 40M probe holder</a></li>
-          <li><a href="/engineering/bridge-data-tools/">Bridge data tools</a></li>
+          <li><a href="/engineering/arc-40m/">ARC 40M probe holder (3D)</a></li>
+          <li><a href="/engineering/esp-calculator/">HVAC ESP calculator</a></li>
+          <li><a href="/engineering/bridge-data-tools/">Bridge inspection data tools</a></li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- 02 · Experience, at the hot-water plant -->
+  <!-- 02 · Experience, at the air handler and the hot-water plant -->
   <section class="stop" id="experience" data-i="2" aria-labelledby="h-exp">
     <div class="pin">
       <div class="panel">
-        <p class="kicker"><span class="num">02</span> Station: hot-water plant</p>
+        <p class="kicker"><span class="num">02</span> Station: the plant room</p>
         <h2 id="h-exp">Experience</h2>
         <p class="sub">Air, water and controls for public infrastructure.</p>
         <p class="body">Mechanical design support at AECOM, Edmonton — calculations, Revit models and BMS I/O lists, under senior engineering review. Before that, structures and inspection work on 350+ overhead sign structures.</p>
@@ -163,13 +171,13 @@
           <a href="/Moosa-Zafar-Resume.pdf">Résumé (PDF)</a>
           <a href="https://www.linkedin.com/in/mmoosazafar" rel="noopener">LinkedIn</a>
         </p>
-        <p class="foot">The building on this page is drawn in code: every duct, pipe and control line. <a href="/experience/#credits">Photo credits</a></p>
+        <p class="foot">The building on this page is drawn in code: every duct, pipe, printer and control line. <a href="/experience/#credits">Photo credits</a></p>
       </div>
     </div>
   </section>
 </main>
 
 <script src="ui.js"></script>
-<script type="module" src="systems.js"></script>
+<script type="module" src="systems.js" onerror="window.SYS && SYS.goStatic()"></script>
 </body>
 </html>
