@@ -546,6 +546,204 @@
     else window.addEventListener('load', add, { once: true });
   });
 
+  /* ── INDEX FILTER (home, v1.7.0) ─────────────────────────────
+     The buttons stay hidden without this script, so every row shows. */
+  safe('index filter', function () {
+    var bar = $('.xf');
+    if (!bar) return;
+    var rows = $$('.xr');
+    bar.hidden = false;
+    $$('.xf-b', bar).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.getAttribute('data-f');
+        $$('.xf-b', bar).forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+        rows.forEach(function (r) {
+          r.hidden = !(f === 'all' || r.getAttribute('data-cat') === f);
+        });
+      });
+    });
+  });
+
+  /* ── INDEX PREVIEW (home, v1.7.0) ────────────────────────────
+     Mouse users: a picture of the hovered row floats beside the
+     cursor, easing after it. Touch screens show inline thumbnails
+     (CSS) instead, so this only runs with a fine pointer. */
+  safe('index preview', function () {
+    var links = $$('.xr a[data-img]');
+    if (!links.length || !window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    var box = document.createElement('div');
+    box.className = 'xprev';
+    box.setAttribute('aria-hidden', 'true');
+    var img = document.createElement('img');
+    img.alt = '';
+    box.appendChild(img);
+    document.body.appendChild(box);
+
+    var tx = 0, ty = 0, x = 0, y = 0, raf = null, on = false;
+    var W = 320, H = 213;
+    function tick() {
+      x += (tx - x) * (reduced ? 1 : 0.18);
+      y += (ty - y) * (reduced ? 1 : 0.18);
+      box.style.setProperty('--px', x + 'px');
+      box.style.setProperty('--py', y + 'px');
+      raf = (on && (Math.abs(tx - x) > 0.5 || Math.abs(ty - y) > 0.5)) ? requestAnimationFrame(tick) : null;
+    }
+    function aim(e) {
+      // Sit to the right of the cursor, or to the left near the edge.
+      var right = e.clientX + 28 + W < window.innerWidth;
+      tx = right ? e.clientX + 28 : e.clientX - 28 - W;
+      ty = Math.min(Math.max(e.clientY - H / 2, 12), window.innerHeight - H - 12);
+      if (raf === null) raf = requestAnimationFrame(tick);
+    }
+    links.forEach(function (a) {
+      // Warm the cache so the first hover isn't blank.
+      a.addEventListener('mouseenter', function (e) {
+        img.src = a.getAttribute('data-img');
+        box.classList.toggle('cut', a.hasAttribute('data-cut'));
+        if (!on) { aim(e); x = tx; y = ty; tick(); }
+        on = true;
+        box.classList.add('on');
+      });
+      a.addEventListener('mousemove', aim);
+      a.addEventListener('mouseleave', function () { on = false; box.classList.remove('on'); });
+    });
+    window.addEventListener('scroll', function () { on = false; box.classList.remove('on'); }, { passive: true });
+  });
+
+  /* ── AIRFLOW (home hero, v2.0) ───────────────────────────────
+     Streamlines of air flowing left to right past a round obstacle —
+     the textbook potential flow past a cylinder:
+       u = U (1 - R²(x² - y²) / r⁴),   v = -U · 2R²xy / r⁴
+     The obstacle follows the mouse; with no mouse it drifts on its
+     own. Particles leave fading trails. Paused off-screen and on a
+     hidden tab; under reduced motion one still frame is drawn.
+     ──────────────────────────────────────────────────────────── */
+  safe('airflow', function () {
+    var c = $('#flow');
+    if (!c || !c.getContext) return;
+    var hero = c.parentNode;
+    var ctx = c.getContext('2d');
+    var W = 0, H = 0, dpr = 1, parts = [], raf = null, visible = true;
+    var ox = 0, oy = 0, tx = 0, ty = 0, R = 110, U = 1.6, mouseAt = 0;
+    var col = getComputedStyle(root).getPropertyValue('--accent').trim() || '#c9a96e';
+
+    function size() {
+      var r = hero.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = r.width; H = r.height;
+      c.width = W * dpr; c.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      R = Math.max(70, Math.min(140, W * 0.08));
+      var n = Math.round(Math.min(650, W * H / 2000));
+      parts = [];
+      for (var i = 0; i < n; i++) parts.push(spawn(true));
+      if (!ox) { ox = W * 0.72; oy = H * 0.5; tx = ox; ty = oy; }
+    }
+    function spawn(anywhere) {
+      return { x: anywhere ? Math.random() * W : -10 - Math.random() * 60, y: Math.random() * H,
+               life: 0, max: 120 + Math.random() * 220, s: 0.6 + Math.random() * 0.8 };
+    }
+    function vel(x, y) {
+      var dx = x - ox, dy = y - oy, r2 = dx * dx + dy * dy;
+      if (r2 < R * R * 0.9) return null;
+      var R2 = R * R, r4 = r2 * r2;
+      return [U * (1 - R2 * (dx * dx - dy * dy) / r4), -U * 2 * R2 * dx * dy / r4];
+    }
+    function step(t) {
+      if (Date.now() - mouseAt > 2500) {
+        // Wander when no one is steering.
+        tx = W * (0.68 + 0.12 * Math.sin(t / 5200));
+        ty = H * (0.5 + 0.22 * Math.sin(t / 3700));
+      }
+      ox += (tx - ox) * 0.06; oy += (ty - oy) * 0.06;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,0.07)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = dark ? 0.5 : 0.6;
+      ctx.beginPath();
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i], v = vel(p.x, p.y);
+        if (!v || p.x > W + 10 || p.life++ > p.max) { parts[i] = spawn(false); continue; }
+        var nx = p.x + v[0] * p.s * 1.6, ny = p.y + v[1] * p.s * 1.6;
+        ctx.moveTo(p.x, p.y); ctx.lineTo(nx, ny);
+        p.x = nx; p.y = ny;
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    function loop(t) { step(t); raf = (visible && !document.hidden) ? requestAnimationFrame(loop) : null; }
+    function play() { if (raf === null && !reduced && visible && !document.hidden) raf = requestAnimationFrame(loop); }
+
+    size();
+    if (reduced) {
+      // One still frame: long streamlines traced across the hero.
+      for (var k = 0; k < 400; k++) step(0);
+      return;
+    }
+    play();
+    hero.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var r = hero.getBoundingClientRect();
+      tx = e.clientX - r.left; ty = e.clientY - r.top; mouseAt = Date.now();
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { visible = en[0].isIntersecting; play(); }).observe(hero);
+    }
+    document.addEventListener('visibilitychange', play);
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(size, 200); });
+  });
+
+  /* ── DOORS (home, v2.0) ──────────────────────────────────────
+     The hovered or focused door opens; the last one opened stays
+     open when the pointer leaves, so the row never collapses flat. */
+  safe('doors', function () {
+    var doors = $$('.door');
+    function open(d) { doors.forEach(function (o) { o.classList.toggle('is-open', o === d); }); }
+    doors.forEach(function (d) {
+      d.addEventListener('mouseenter', function () { open(d); });
+      d.addEventListener('focus', function () { open(d); });
+    });
+  });
+
+  /* ── COUNTERS (home, v2.0) ───────────────────────────────────
+     Numbers count up once on first sight. The final value is already
+     in the markup, so nothing is lost without this. */
+  safe('counters', function () {
+    var els = $$('.pf-n[data-to]');
+    if (!els.length || reduced || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        var el = e.target, to = +el.getAttribute('data-to'), suf = el.getAttribute('data-suf') || '', t0 = null;
+        (function f(ts) {
+          if (t0 === null) t0 = ts;
+          var k = Math.min(1, (ts - t0) / 1400), ease = 1 - Math.pow(1 - k, 3);
+          el.textContent = Math.round(to * ease) + (k === 1 ? suf : '');
+          if (k < 1) requestAnimationFrame(f);
+        })(performance.now());
+      });
+    }, { threshold: 0.6 });
+    els.forEach(function (el) { io.observe(el); });
+  });
+
+  /* ── SCROLL PROGRESS (home, v2.0) ──────────────────────────── */
+  safe('scroll progress', function () {
+    var bar = $('.sprog');
+    if (!bar) return;
+    var q = false;
+    function upd() {
+      q = false;
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.setProperty('--sp', h > 0 ? Math.min(1, window.scrollY / h) : 0);
+    }
+    window.addEventListener('scroll', function () { if (!q) { q = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+  });
+
   /* Everything above was set up without throwing out of a safe() block,
      so the bootstrap's failsafe can stand down. */
   window.__siteReady = true;
