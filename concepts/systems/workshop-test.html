@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Workshop module — test harness</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0c0f14; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #info { position: fixed; left: 10px; bottom: 8px; font: 11px/1.4 ui-monospace, monospace; color: #7d8694; }
+  .tag { position: fixed; transform: translate(-50%, -100%); font: 600 10px system-ui, sans-serif; color: #0c0f14; background: rgba(246,243,237,.92); padding: 4px 6px; border-radius: 2px; white-space: nowrap; pointer-events: none; }
+  .tag em { font-style: normal; color: #c2410c; margin-right: 5px; }
+  .tag::after { content: ''; position: absolute; left: 50%; top: 100%; width: 7px; height: 7px; margin: 14px 0 0 -3.5px; border-radius: 50%; background: #ff5a1f; }
+</style>
+<script>
+  /* Same importmap as index.html; ?local points it at a locally served three@0.160.0 (sandbox/testing only).
+     Other flags: ?phone (portrait view, phone detail)  ?t=SECONDS (freeze time)  ?tags (show callouts)  ?orbit=DEG  ?cam=px,py,pz,tx,ty,tz  ?clean (hide stats) */
+  (function () {
+    var q = location.search;
+    var m = /[?&]local=?([^&]*)/.exec(q);
+    var base = m ? (m[1] ? decodeURIComponent(m[1]) : 'http://127.0.0.1:8145/') : 'https://cdn.jsdelivr.net/npm/three@0.160.0/';
+    document.write('<script type="importmap">' + JSON.stringify({ imports: {
+      'three': base + 'build/three.module.min.js',
+      'three/addons/': base + 'examples/jsm/'
+    } }) + '<\/script>');
+  })();
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="info"></div>
+<script type="module">
+import * as THREE from 'three';
+import { buildWorkshop } from './workshop.js';
+
+const P = new URLSearchParams(location.search);
+const PHONE = P.has('phone');
+const FIXED_T = P.has('t') ? +P.get('t') : null;
+if (P.has('clean')) document.getElementById('info').hidden = true;
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PHONE ? 1.5 : 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+
+const BG = new THREE.Color('#0c0f14');
+const scene = new THREE.Scene();
+scene.background = BG;
+scene.fog = new THREE.Fog(BG, 80, 175);
+const camera = new THREE.PerspectiveCamera(PHONE ? 42 : 34, 1, 0.5, 400);
+
+// lighting as in systems.js (shadow frustum tightened to the room for the test)
+scene.add(new THREE.HemisphereLight('#dfe7f3', '#2b2420', 1.35));
+const sun = new THREE.DirectionalLight('#ffeedd', 2.6);
+sun.position.set(-26, 42, 30); sun.castShadow = true;
+sun.shadow.mapSize.set(PHONE ? 1024 : 2048, PHONE ? 1024 : 2048);
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 10, far: 110 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4;
+scene.add(sun, sun.target);
+const rim = new THREE.DirectionalLight('#9db4dc', 0.7);
+rim.position.set(30, 18, -30); scene.add(rim);
+
+const std = (c, r = 0.9, m = 0, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r, metalness: m }, extra));
+const M = {
+  pale: std('#ebe7df'), panel: std('#d8d2c6'), deep: std('#a9a194'), floor: std('#e4dfd5', 0.95),
+  concrete: std('#cbc4b8', 0.95), poche: std('#22252b', 0.75), frame: std('#2f333a', 0.6),
+  metal: std('#9c958a', 0.5, 0.25), copper: std('#b98f6d', 0.45, 0.35),
+  pipe: std('#ece8e0', 0.8, 0, { side: THREE.DoubleSide }), pipeIn: std('#8d867b', 0.9, 0, { side: THREE.DoubleSide }),
+};
+const ACCENT = new THREE.Color('#ff5a1f');
+
+// a slab under the room, like the building's
+const slab = new THREE.Mesh(new THREE.BoxGeometry(14, 0.6, 11), M.poche);
+slab.position.y = -0.3; slab.receiveShadow = true; scene.add(slab);
+
+const ws = buildWorkshop(THREE, { M, ACCENT, phone: PHONE, castShadow: true });
+scene.add(ws.group);
+renderer.shadowMap.needsUpdate = true;
+
+let v = PHONE ? ws.viewPhone : ws.view;
+if (P.has('cam')) { const c = P.get('cam').split(',').map(Number); v = { pos: new THREE.Vector3(c[0], c[1], c[2]), target: new THREE.Vector3(c[3], c[4], c[5]) }; }
+const orbit = +(P.get('orbit') || 0) * Math.PI / 180;
+const pos = v.pos.clone().sub(v.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), orbit).add(v.target);
+camera.position.copy(pos); camera.lookAt(v.target);
+
+const tagEls = P.has('tags') ? ws.tags.map((tg) => {
+  const el = document.createElement('div'); el.className = 'tag';
+  el.innerHTML = `<em>${tg.k}</em>${tg.t}`; document.body.appendChild(el); return el;
+}) : [];
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock();
+let t = 0, frames = 0;
+const tp = new THREE.Vector3();
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  t = FIXED_T !== null ? FIXED_T : t + dt;
+  ws.update(t, dt, 1);
+  renderer.render(scene, camera);
+  ws.tags.forEach((tg, i) => {
+    if (!tagEls[i]) return;
+    tp.copy(tg.p).applyMatrix4(ws.group.matrixWorld).project(camera);
+    tagEls[i].style.left = ((tp.x + 1) / 2 * innerWidth) + 'px';
+    tagEls[i].style.top = ((1 - tp.y) / 2 * innerHeight - 22) + 'px';
+  });
+  if (++frames % 10 === 1) {
+    const i = renderer.info.render;
+    // subtract the test slab (1 call, 12 tris) to report the workshop alone
+    let meshes = 0, tris = 0;
+    ws.group.traverse((o) => { if (o.isMesh && o.visible) { meshes++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
+    window.__stats = { calls: i.calls - 1, triangles: i.triangles - 12, frames, meshes, allTris: Math.round(tris) };
+    document.getElementById('info').textContent = `workshop: ${window.__stats.calls} draw calls · ${window.__stats.triangles} tris in view (${window.__stats.meshes} meshes / ${window.__stats.allTris} tris total) · t=${t.toFixed(1)}`;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
