@@ -1,0 +1,21 @@
+{
+  "origin": "YEG",
+  "destination": "BEY",
+  "currency": "CAD",
+  "adults": 1,
+  "seat": "economy",
+
+  "depart_from": "2027-06-26",
+  "depart_to": "2027-07-01",
+  "latest_arrival": "2027-07-01T23:59",
+
+  "return_from": "2027-07-04",
+  "return_to": "2027-07-09",
+
+  "max_stops": null,
+  "hide_self_transfer": true,
+
+  "check_every_hours": 6,
+  "pause_between_searches_seconds": 4,
+  "alert_below_price": null
+}

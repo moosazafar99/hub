@@ -1,0 +1,75 @@
+# Searches Google Flights every 6 hours for the cheapest Edmonton -> Beirut
+# round trip (see tools/flight-watch/). When a new lowest price appears it opens
+# a GitHub issue, which GitHub emails to you, and sends a phone push if the
+# NTFY_TOPIC secret is set.
+#
+# GitHub only runs scheduled workflows from the default branch (main).
+# Run it by hand any time: Actions tab -> Flight watch -> Run workflow.
+name: Flight watch
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: flight-watch
+  cancel-in-progress: false
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tools/flight-watch
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      # Price history lives in the Actions cache, not in git, so the site
+      # does not get rebuilt every 6 hours.
+      - name: Restore price history
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/flight-watch/data
+          key: flight-watch-${{ github.run_id }}
+          restore-keys: flight-watch-
+
+      - name: Search
+        id: search
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python flight_watch.py --once
+
+      - name: Save price history
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: tools/flight-watch/data
+          key: flight-watch-${{ github.run_id }}
+
+      - name: Open an issue for a new low price
+        if: steps.search.outputs.new_low == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/issues \
+            -f title="Edmonton -> Beirut: new low ${{ steps.search.outputs.price }} CAD" \
+            -F body=@data/latest.md
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flight-watch-${{ github.run_id }}
+          path: tools/flight-watch/data
+          retention-days: 30
