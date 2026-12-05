@@ -4,10 +4,8 @@ The deployable site. Everything in this folder is what goes live — plain
 static HTML/CSS/JS, no build step.
 
 ```
-index.html            home — a scroll-driven 3D flythrough of a building (see "Home page")
-home/                 the home page's own CSS, JS and fallback stills
-engineering/          3 real projects
-experience/           work history, AECOM projects (with photos), education, tools
+index.html            home — engineering portfolio
+engineering/          2 real projects
 photography/          standalone page that points at Instagram (see below)
 design/               honest "in progress" state
 404.html              GitHub Pages serves this automatically on bad URLs
@@ -73,13 +71,8 @@ minutes (`Cache-Control: max-age=600`), so hard-refresh if you see the old page.
 ## Editing
 
 **Text and content** — edit the HTML directly. The work history lives in
-`experience/index.html`: copy an `<li class="tl-i">` to add a role, or an
-`<article class="pcard">` to add a project. The home page's index is a list
-of `<li class="xr">` rows; set `data-cat` to `eng`, `design` or `exp`.
-
-**Project photos** in `images/work/` are from Wikimedia Commons, not mine.
-Their licences require the credit, so keep the "Photo credits" section on
-the Experience page in step with them, or replace them with your own. Projects live in
+`index.html` under `<section class="exp-section">`; copy an `<article
+class="exp-item">` block to add a role. Projects live in
 `engineering/index.html` as `<article class="proj">` blocks.
 
 **Anything visual** — edit `assets/site.css` once and all four pages change.
@@ -114,53 +107,6 @@ which was effectively unreadable. If you darken these, check the ratio first.
 
 Nothing on the site is set below `0.7rem` (11.2px) for the same reason.
 
-## Home page
-
-The home page is a cutaway architectural model of a small building, drawn
-entirely in code with three.js, that the camera flies through as you scroll.
-It stops at five stations:
-
-| # | station | where in the model |
-|---|---|---|
-| 0 | name + one sentence | high view of the whole building |
-| 1 | **Engineering** | the maker's workshop wing (3D printers, tool wall, bench) |
-| 2 | **Experience** | plant room: air-handling unit and the boiler / pump plant |
-| 3 | **Design & Making** | the office with the printed lamp shade |
-| 4 | contact | overview |
-
-Files:
-
-```
-index.html          all the words: one <section class="stop"> per station, plus the
-                    small "Next →" captions shown between stations (.transit)
-home/systems.css    layout and type
-home/ui.js          maps scroll to a station number, fades the panels, drives the
-                    side rail and the still images; works without WebGL
-home/systems.js     the 3D building, air/water particles, camera path, equipment tags
-home/workshop.js    the workshop wing's contents (printers, tools, bench, laptop)
-home/still-0..4.jpg pre-rendered frames used when WebGL is unavailable, the CDN is
-                    blocked, or the visitor prefers reduced motion
-```
-
-**Editing copy** — change the text inside the `<section class="stop">`
-blocks and the `.transit` captions in `index.html`. Keep exactly five
-`.stop` sections in order; `ui.js` and `systems.js` count on it.
-
-**Editing the 3D** — in `home/systems.js`: the camera stops are the `KP`
-(camera positions) and `KT` (look-at targets) arrays, even entries being the
-stations; `FRAME` shifts the subject on screen (right on desktop, up on
-phones); the equipment labels are the `TAGS` list (`s` = station number).
-The workshop is placed at `WC` and its own camera view and labels come from
-`workshop.js`. three.js is loaded from jsDelivr, pinned to `three@0.160.0`
-through the import map in `index.html`.
-
-**Re-baking the stills** after changing the model: open
-`/?still=0` … `/?still=4` at 1600×1000 and save a screenshot of each
-as `home/still-N.jpg` (the page sets `window.__stillReady` when the frame
-is drawn).
-
-Earlier home page concepts are kept privately, outside this public repo.
-
 ## The photography page
 
 `/photography/` is deliberately **not linked from anywhere on the site** — not
@@ -174,6 +120,9 @@ the expected trade-off of an unlinked page.
 
 ## Still to do
 
+- [ ] **A profile photo.** Save as `images/profile.jpg` (~400×600), then
+      uncomment the `<img>` line in `index.html` and delete the `.pf-mono`
+      monogram `<div>` above it. Until then the frame shows an "MZ" monogram.
 - [ ] **Design & Making projects.** Same pattern as the engineering page.
 - [ ] **Re-run `Moosa-Zafar-Resume.pdf`** whenever the source `.docx` changes — the copy
       here is a snapshot, not a live link.

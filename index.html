@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Moosa Zafar — Mechanical Design Engineer, E.I.T. — Edmonton</title>
 <meta name="description" content="Moosa Zafar is a mechanical design engineer (E.I.T.) at AECOM in Edmonton, Alberta, working on HVAC, hydronic and building-controls design for water-treatment and transit infrastructure.">
 <meta name="author" content="Moosa Zafar">
 <link rel="canonical" href="https://moosazafar.com/">
-<meta name="theme-color" content="#0c0f14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#0c0f14" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2efe8" media="(prefers-color-scheme: light)">
 
 <!-- Link previews (LinkedIn, iMessage, Slack, X). Without these a shared
      link renders as a bare grey box with just the URL. -->
@@ -28,184 +29,292 @@
 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/home/systems.css?v=1.7.0">
+
+<!-- Fonts are self-hosted (see site.css). Not preloaded: measured on a
+     throttled phone, a preload competed with the stylesheet and the
+     portrait and painted the page ~0.3 s later. -->
+<link rel="stylesheet" href="/assets/site.css?v=1.6.0">
+
 <script>
-  /* Decide the rendering path before first paint.
-     .static = still images instead of WebGL (reduced motion, or no WebGL). */
+  /* Bootstrap. Runs before paint. There is no preloader any more: the
+     page shows on first paint. The failsafe stays for the scroll
+     reveals, which hide content until site.js marks it visible — if
+     assets/site.js never arrives, this forces every element to its
+     final visible state. */
   (function () {
-    var root = document.documentElement;
-    var still = /[?&]still=/.test(location.search);
-    var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function hasGL() {
-      try {
-        var c = document.createElement('canvas');
-        return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
-      } catch (e) { return false; }
-    }
-    root.classList.add('js');
-    if (rm) root.classList.add('rm');
-    if (still) root.classList.add('still');
-    if ((rm && !still) || !hasGL()) root.classList.add('static');
+    var d = document.documentElement;
+    d.className += ' js';
+
+    // Pin-and-fade the portrait on phones. Set here rather than in
+    // site.js so the hero reserves the right space on the first paint
+    // instead of jumping once the script lands.
+    try {
+      if (window.matchMedia('(max-width:768px)').matches &&
+          !window.matchMedia('(prefers-reduced-motion:reduce)').matches) {
+        d.classList.add('photo-fade');
+      }
+    } catch (e) { /* no matchMedia: leave the photo in normal flow */ }
+
+    setTimeout(function () {
+      if (!window.__siteReady) {
+        // Without site.js nothing drives the fade, so a pinned photo
+        // would sit behind the whole page at full opacity.
+        d.classList.remove('photo-fade');
+        d.classList.add('failsafe');
+      }
+    }, 2500);
   })();
 </script>
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-} }
-</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
+
 <!-- Instant section pages: Chromium browsers prerender a section page as
      soon as its link is hovered or pressed. Others ignore this block;
      site.js gives them a plain prefetch once the page has loaded. -->
 <script type="speculationrules">
-{"prerender":[{"source":"list","urls":["/engineering/","/design/","/experience/"],"eagerness":"moderate"}]}
+{"prerender":[{"source":"list","urls":["/engineering/","/design/"],"eagerness":"moderate"}]}
 </script>
 </head>
+
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<a class="skip" href="#engineering">Skip to the three sections</a>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<div id="grain" aria-hidden="true"></div>
+<div id="cdot" aria-hidden="true"></div><div id="cring" aria-hidden="true"></div>
+<div class="cm tl" aria-hidden="true"></div><div class="cm tr" aria-hidden="true"></div>
+<div class="cm bl" aria-hidden="true"></div><div class="cm br" aria-hidden="true"></div>
 
-<!-- WebGL stage -->
-<canvas id="gl" aria-hidden="true"></canvas>
+<div id="page">
 
-<!-- Static fallback: pre-rendered stills of the same model, one per station -->
-<div class="stills" aria-hidden="true">
-  <img data-i="0" src="/home/still-0.jpg" alt="" loading="lazy" decoding="async">
-  <img data-i="1" src="/home/still-1.jpg" alt="" loading="lazy" decoding="async">
-  <img data-i="2" src="/home/still-2.jpg" alt="" loading="lazy" decoding="async">
-  <img data-i="3" src="/home/still-3.jpg" alt="" loading="lazy" decoding="async">
-  <img data-i="4" src="/home/still-4.jpg" alt="" loading="lazy" decoding="async">
-</div>
-
-<div class="scrim scrim-hero" aria-hidden="true"></div>
-<div class="scrim scrim-side" aria-hidden="true"></div>
-<div class="scrim scrim-end" aria-hidden="true"></div>
-
-<!-- Equipment tags, projected from the 3D model (decorative) -->
-<div class="tags" aria-hidden="true"></div>
-
-<!-- Between stations: what comes next, so there is always one thing to read (decorative; the sections carry the content) -->
-<div class="transit" aria-hidden="true">
-  <p data-g="0"><span class="t-num">01</span><span class="t-txt"><b>Engineering</b>Down to the workshop wing, where the tools get made.</span></p>
-  <p data-g="1"><span class="t-num">02</span><span class="t-txt"><b>Experience</b>Over the low wall into the plant room: air handler and boiler.</span></p>
-  <p data-g="2"><span class="t-num">03</span><span class="t-txt"><b>Design &amp; Making</b>Along the supply duct, across the offices, to the lamp.</span></p>
-  <p data-g="3"><span class="t-num">04</span><span class="t-txt"><b>Contact</b>Back up, to see the whole system at once.</span></p>
-</div>
-
-<header class="top">
-  <a class="brand" href="#top" aria-label="Moosa Zafar — back to top">
-    <span class="brand-mark">MZ</span><span class="brand-name">Moosa Zafar</span>
-  </a>
-  <nav class="menu" aria-label="Primary">
-    <a href="/engineering/">Engineering</a>
-    <a href="/experience/">Experience</a>
-    <a href="/design/"><span class="long">Design &amp; Making</span><span class="short">Design</span></a>
-    <a class="menu-cv" href="/Moosa-Zafar-Resume.pdf">Résumé</a>
+  <!-- The two sections lead the nav (they used to be a clock and a date).
+       Photography is deliberately NOT linked anywhere on the site: it is a
+       standalone page that points at the Instagram accounts. -->
+  <nav aria-label="Primary">
+    <span class="nlogo">Moosa Zafar</span>
+    <ul class="nr">
+      <li class="nsect"><a href="/engineering/" class="nlink">Engineering</a></li>
+      <li class="nsect"><a href="/design/" class="nlink">Design &amp; Making</a></li>
+      <li class="ndiv" aria-hidden="true"></li>
+      <li><a href="/Moosa-Zafar-Resume.pdf" class="nlink">Résumé ↓</a></li>
+      <li><a href="https://www.linkedin.com/in/mmoosazafar" class="nlink" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+    </ul>
   </nav>
-</header>
 
-<!-- The "riser": progress through the system -->
-<nav class="rail" aria-label="Sections on this page">
-  <span class="rail-line" aria-hidden="true"><span class="rail-fill"></span></span>
-  <a href="#top" data-i="0"><i aria-hidden="true"></i><span>Start</span></a>
-  <a href="#engineering" data-i="1"><i aria-hidden="true"></i><span>Engineering</span></a>
-  <a href="#experience" data-i="2"><i aria-hidden="true"></i><span>Experience</span></a>
-  <a href="#design" data-i="3"><i aria-hidden="true"></i><span>Design &amp; Making</span></a>
-  <a href="#contact" data-i="4"><i aria-hidden="true"></i><span>Contact</span></a>
-</nav>
+  <main id="main">
 
-<main>
-  <!-- 00 · Opening frame -->
-  <section class="stop hero" id="top" data-i="0" aria-labelledby="name">
-    <div class="pin pin-name">
-      <h1 id="name"><span class="w"><span>Moosa</span></span> <span class="w"><span>Zafar</span></span></h1>
-    </div>
-    <div class="pin pin-copy">
-      <div class="hero-copy">
-        <p class="eyebrow">Mechanical design engineer, E.I.T. &middot; Edmonton, Alberta</p>
-        <p class="lede">I help design the air, water and controls inside public infrastructure — and build the tools that make the work faster.</p>
-        <a class="btn" href="#engineering">Follow the system <span class="arr" aria-hidden="true">↓</span></a>
+    <section class="hero" aria-labelledby="hname">
+      <!-- ── PROFILE PHOTO ─────────────────────────────────────────
+           Pinned to the hero's top-right corner (see .photo-frame in
+           site.css). It returns to normal flow under 768px, where an
+           absolutely positioned frame would sit on top of the name.
+
+           The frame is square because the photograph is square and is
+           used uncropped — a 2:3 frame would make object-fit:cover
+           shave the sides off.
+           ───────────────────────────────────────────────────────── -->
+      <div class="photo-frame">
+        <picture>
+          <source srcset="/images/profile.webp" type="image/webp">
+          <img src="/images/profile.jpg" alt="Moosa Zafar"
+               width="800" height="800" fetchpriority="high" decoding="async">
+        </picture>
       </div>
-      <p class="scroll-hint" aria-hidden="true"><span></span>Scroll to follow the air</p>
-    </div>
-  </section>
 
-  <!-- 01 · Engineering, in the workshop -->
-  <section class="stop" id="engineering" data-i="1" aria-labelledby="h-eng">
-    <div class="pin">
-      <div class="panel">
-        <p class="kicker"><span class="num">01</span> Station: the workshop</p>
-        <h2 id="h-eng">Engineering</h2>
-        <p class="sub">Where I build my own tools.</p>
-        <p class="body">The ARC 40M probe holder — a spring-loaded magnetic holder for ultrasonic pipe scanning, redesigned and modelled so you can turn it in 3D. An HVAC external static pressure calculator in Python. Excel VBA tools for bridge inspection data.</p>
-        <a class="btn" href="/engineering/">Open Engineering <span class="arr" aria-hidden="true">→</span></a>
-        <ul class="sublinks">
-          <li><a href="/engineering/arc-40m/">ARC 40M probe holder (3D)</a></li>
-          <li><a href="/engineering/esp-calculator/">HVAC ESP calculator</a></li>
-          <li><a href="/engineering/bridge-data-tools/">Bridge inspection data tools</a></li>
-        </ul>
-      </div>
-    </div>
-  </section>
+      <p class="hmeta">Engineer · Photographer · Maker</p>
 
-  <!-- 02 · Experience, at the air handler and the hot-water plant -->
-  <section class="stop" id="experience" data-i="2" aria-labelledby="h-exp">
-    <div class="pin">
-      <div class="panel">
-        <p class="kicker"><span class="num">02</span> Station: the plant room</p>
-        <h2 id="h-exp">Experience</h2>
-        <p class="sub">Air, water and controls for public infrastructure.</p>
-        <p class="body">Mechanical design support at AECOM, Edmonton — calculations, Revit models and BMS I/O lists, under senior engineering review. Before that, structures and inspection work on 350+ overhead sign structures.</p>
-        <a class="btn" href="/experience/">See Experience <span class="arr" aria-hidden="true">→</span></a>
-        <ul class="projects">
-          <li><img src="/images/work/giant-head-sm.webp" alt="" width="480" height="320" loading="lazy"><span>Giant Mine Remediation Water Treatment Plant<em>Yellowknife, NT</em></span></li>
-          <li><img src="/images/work/capital-line-sm.webp" alt="" width="480" height="320" loading="lazy"><span>Capital Line South LRT Extension<em>Edmonton</em></span></li>
-          <li><img src="/images/work/fort-smith-sm.webp" alt="" width="480" height="320" loading="lazy"><span>Fort Smith Raw Water Intake<em>Fort Smith, NT</em></span></li>
-        </ul>
-        <p class="credit">Support role, under senior engineering review. <a href="/experience/#credits">Project photos: Wikimedia Commons, credited here</a></p>
-      </div>
-    </div>
-  </section>
+      <h1 class="hname" id="hname" aria-label="Moosa Zafar">
+        <span class="hrow"><span class="hspan">MOOSA <em>ZAFAR</em></span></span>
+      </h1>
+      <div class="hline" aria-hidden="true"></div>
 
-  <!-- 03 · Design & Making, in the room with the lamp -->
-  <section class="stop" id="design" data-i="3" aria-labelledby="h-des">
-    <div class="pin">
-      <div class="panel">
-        <p class="kicker"><span class="num">03</span> Station: the room</p>
-        <h2 id="h-des">Design <span class="amp">&amp;</span> Making</h2>
-        <p class="sub">Where the air ends up — and the things I make for it.</p>
-        <p class="body">3D-printed lamp shades (in progress), CAD and hands-on prototypes: the same design instincts, off the clock.</p>
-        <a class="btn" href="/design/">See Design &amp; Making <span class="arr" aria-hidden="true">→</span></a>
-        <figure class="shade">
-          <img src="/images/shade-flames.webp" alt="A 3D-printed lamp shade with twisting flame-like ribs" width="533" height="830" loading="lazy">
-          <figcaption>The real one: a printed shade, in progress.</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 · Contact -->
-  <section class="stop outro" id="contact" data-i="4" aria-labelledby="h-end">
-    <div class="pin">
-      <div class="panel panel-end">
-        <p class="kicker"><span class="num">04</span> End of the line</p>
-        <h2 id="h-end">Let’s talk systems.</h2>
-        <p class="body">Moosa Zafar — mechanical design engineer, E.I.T., Edmonton. B.Sc. Mechanical Engineering, University of Alberta. P.Eng. in progress.</p>
-        <a class="btn" href="mailto:moosazafar@gmail.com">Email moosazafar@gmail.com <span class="arr" aria-hidden="true">→</span></a>
-        <p class="alt">
-          <a href="/Moosa-Zafar-Resume.pdf">Résumé (PDF)</a>
-          <a href="https://www.linkedin.com/in/mmoosazafar" rel="noopener">LinkedIn</a>
+      <div class="hbot">
+        <p class="hbio">
+          <strong>Mechanical design engineer (E.I.T.)</strong> at AECOM in Edmonton:
+          HVAC, hydronic and controls work for water and transit projects.
+          I build the tool when the spreadsheet stops being enough.
         </p>
-        <p class="foot">The building on this page is drawn in code: every duct, pipe, printer and control line. <a href="/experience/#credits">Photo credits</a></p>
-      </div>
-    </div>
-  </section>
-</main>
 
-<script src="/home/ui.js?v=1.7.0"></script>
-<script type="module" src="/home/systems.js?v=1.7.0" onerror="window.SYS && SYS.goStatic()"></script>
+        <div class="hstats">
+          <div class="hstat">
+            <span class="hsn">EIT</span>
+            <span class="hsl">APEGA<br>registered</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SECTION CARDS ───────────────────────────────────────────
+         Inside the first screen on phones and laptops. Root-relative
+         hrefs: `../engineering/` once resolved off the site root and
+         404'd. The images are decorative (alt=""): the card's text names
+         the section. Their view-transition names (see site.css) let a
+         section page that gives its hero the same name morph from here.
+         ─────────────────────────────────────────────────────────────── -->
+    <nav class="entry" aria-label="Sections">
+      <a class="ecard" href="/engineering/">
+        <span class="ecard-txt">
+          <span class="ecard-n">01</span>
+          <span class="ecard-t">Engineering</span>
+          <span class="ecard-s">3D probe holder, HVAC and bridge tools.</span>
+        </span>
+        <span class="ecard-img vt-eng"><img src="/images/arc-40m.webp" alt="" width="639" height="829" loading="lazy" fetchpriority="low" decoding="async"></span>
+        <span class="ecard-arr" aria-hidden="true">↗</span>
+      </a>
+      <a class="ecard" href="/design/">
+        <span class="ecard-txt">
+          <span class="ecard-n">02</span>
+          <span class="ecard-t">Design &amp; Making</span>
+          <span class="ecard-s">Lamps, fixtures and printed parts.</span>
+        </span>
+        <span class="ecard-img vt-design"><img src="/images/shade-flames.webp" alt="" width="533" height="830" loading="lazy" fetchpriority="low" decoding="async"><span class="ecard-tag">In progress</span></span>
+        <span class="ecard-arr" aria-hidden="true">↗</span>
+      </a>
+    </nav>
+
+    <!-- ── SELECTED PROJECTS ─────────────────────────────────────────
+         Public-facing summaries only: project, place, years and the kind
+         of work done. No client correspondence, document numbers,
+         colleague names or inspection findings belong on this page.
+         Wording follows the same standard as the P.Eng. experience
+         record: work is described as support, calculation or first-pass
+         review under senior engineering review, never as sole design.
+         ─────────────────────────────────────────────────────────────── -->
+    <section class="psec" aria-labelledby="proj-h">
+      <div class="sec-hd">
+        <h2 class="sec-h" id="proj-h">Selected projects</h2>
+        <p class="sec-sub">With AECOM project teams, under senior engineering review.</p>
+      </div>
+
+      <div class="pgrid">
+        <article class="pcard">
+          <p class="pcard-m">Yellowknife, NT · 2024 – present</p>
+          <h3 class="pcard-t">Giant Mine Remediation — Water Treatment Plant</h3>
+          <p class="pcard-d">Mechanical support from design revisions through construction.</p>
+          <ul class="pcard-b">
+            <li>HVAC and hydronic model revisions</li>
+            <li>Propane line sizing to CSA B149</li>
+            <li>First-pass submittal review</li>
+          </ul>
+        </article>
+
+        <article class="pcard">
+          <p class="pcard-m">Edmonton, AB · 2024 – present</p>
+          <h3 class="pcard-t">Capital Line South LRT Extension</h3>
+          <p class="pcard-d">HVAC support for three utility complexes and a traction power substation.</p>
+          <ul class="pcard-b">
+            <li>Duct and fan static-pressure calculations</li>
+            <li>BMS I/O lists for all four buildings</li>
+            <li>First-pass equipment submittal review</li>
+          </ul>
+        </article>
+
+        <article class="pcard">
+          <p class="pcard-m">Fort Smith, NT · 2024 – present</p>
+          <h3 class="pcard-t">Fort Smith Raw Water Intake &amp; Main Lift Station</h3>
+          <p class="pcard-d">Rehabilitation of both facilities for a northern town.</p>
+          <ul class="pcard-b">
+            <li>Ventilation and cooling calculations</li>
+            <li>Potable-water review to NSF/ANSI 61 and 372</li>
+            <li>Controls submittal review</li>
+          </ul>
+        </article>
+
+        <article class="pcard">
+          <p class="pcard-m">Washington State · 2026 – present</p>
+          <h3 class="pcard-t">I-405 Brickyard to SR 527 — Bus Rapid Transit Stations</h3>
+          <p class="pcard-d">Mechanical construction support for the stations.</p>
+          <ul class="pcard-b">
+            <li>RFI and submittal tracking</li>
+            <li>Duct static-pressure calculation</li>
+            <li>Gas-detection specification for R-32</li>
+          </ul>
+        </article>
+
+        <article class="pcard">
+          <p class="pcard-m">Edmonton and Alberta · 2023 – 2025</p>
+          <h3 class="pcard-t">Bridge Inspection Programs</h3>
+          <p class="pcard-d">Steel and concrete bridges, for municipal and provincial owners.</p>
+          <ul class="pcard-b">
+            <li>Ultrasonic thickness testing</li>
+            <li>Confined-space and under-bridge access</li>
+            <li>Lead on-site inspector, 2025 Low Level Bridge rehabilitation</li>
+          </ul>
+        </article>
+
+        <a class="pcard pcard-link" href="/engineering/">
+          <span class="pcard-m">On the Engineering page</span>
+          <span class="pcard-t">Tools I've built</span>
+          <span class="pcard-d">A duct calculator, bridge data tools and a probe holder in 3D.</span>
+          <span class="pcard-go" aria-hidden="true">Engineering ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="xsec" aria-labelledby="work-h">
+      <div class="sec-hd">
+        <h2 class="sec-h" id="work-h">Experience</h2>
+      </div>
+      <ol class="tl">
+        <li class="tl-i">
+          <p class="tl-when"><time datetime="2025-01">Jan 2025</time> – present</p>
+          <div>
+            <h3 class="tl-role">Mechanical Design Engineer, E.I.T.</h3>
+            <p class="tl-co">AECOM · Edmonton, AB</p>
+            <p class="tl-d">Design and construction support under senior engineering review: calculations, Revit models, BMS lists and first-pass submittal reviews.</p>
+          </div>
+          <p class="tl-fact"><b>4</b> infrastructure projects, NWT to Washington</p>
+        </li>
+        <li class="tl-i">
+          <p class="tl-when"><time datetime="2023-07">Jul 2023</time> – <time datetime="2024-12">Dec 2024</time></p>
+          <div>
+            <h3 class="tl-role">Structures &amp; Inspection Engineer, E.I.T.</h3>
+            <p class="tl-co">AECOM · Edmonton, AB</p>
+            <p class="tl-d">Bridge and sign-structure inspection and reporting. Built Excel VBA tools that turn field data into reports, saving over 100 hours a year.</p>
+          </div>
+          <p class="tl-fact"><b>350+</b> overhead sign structures</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="edu" aria-labelledby="edu-h">
+      <h2 class="sec-eyebrow" id="edu-h">Education</h2>
+      <p class="edu-line">
+        <strong>B.Sc. Mechanical Engineering</strong>, University of Alberta, 2023<span class="dot" aria-hidden="true">·</span>E.I.T. with APEGA, P.Eng. in progress
+      </p>
+    </section>
+
+    <section class="tsec" aria-labelledby="tools-h">
+      <div class="sec-hd">
+        <h2 class="sec-h" id="tools-h">Tools and credentials</h2>
+      </div>
+      <dl class="tlist">
+        <div><dt>Design</dt><dd>HVAC and MEP design, duct and pipe sizing, ESP and pump head, heat loss, HAP, psychrometrics, FEA, ANSYS CFD</dd></div>
+        <div><dt>Codes</dt><dd>ASHRAE 15, 62.1, 90.1 · SMACNA · NBC · NFPA 30, 54 · CSA B149.1 · ASME B31.3, Section VIII · NSF/ANSI 61, 372</dd></div>
+        <div><dt>Controls</dt><dd>BMS I/O lists, sequences of operation, BACnet, gas detection</dd></div>
+        <div><dt>Software</dt><dd>Revit, AutoCAD, Inventor, SolidWorks, Fusion 360, Bluebeam, Excel VBA, Python, MATLAB</dd></div>
+        <div><dt>Certificates</dt><dd>Dassault Certified Associate, Fall Protection and Confined Space L2, WHMIS 2023, First Aid and CPR/AED C</dd></div>
+      </dl>
+    </section>
+
+    <section class="contact" aria-labelledby="contact-h">
+      <h2 class="sec-eyebrow" id="contact-h">Contact</h2>
+      <p class="contact-line">
+        The quickest way to reach me is <a href="mailto:moosazafar@gmail.com">email</a>.
+      </p>
+      <ul class="contact-links">
+        <li><a href="mailto:moosazafar@gmail.com">moosazafar@gmail.com</a></li>
+        <li><a href="https://www.linkedin.com/in/mmoosazafar" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+        <li><a href="/Moosa-Zafar-Resume.pdf">Résumé ↓</a></li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="yr">2026</span> Moosa Zafar</p>
+    <p>Edmonton, Alberta</p>
+  </footer>
+</div>
+
 <!-- Structured data: lets Google show this as a person result and
      associates the site with the LinkedIn profile. -->
 <script type="application/ld+json">
@@ -229,5 +338,8 @@
   "sameAs": ["https://www.linkedin.com/in/mmoosazafar"]
 }
 </script>
+
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+<script src="/assets/site.js?v=1.6.0" defer></script>
 </body>
 </html>
